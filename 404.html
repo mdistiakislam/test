@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>পেজটি পাওয়া যায়নি | রাজশাহী কোর্ট কলেজ</title>
+  <meta name="description" content="দুঃখিত, এই পেজটি পাওয়া যায়নি — রাজশাহী কোর্ট কলেজ, রাজপাড়া, রাজশাহী।" />
+  <script>
+    // GitHub Pages has no server rewrites, so a direct load of a clean URL
+    // like /test/faculty-list lands here. Save the requested path and go
+    // straight to the app entry — the inline script in index.html restores
+    // the path before the app reads it, so the deep link opens normally.
+    // Runs immediately; the designed page below is only visible while the
+    // redirect is in flight, or if JavaScript is unavailable.
+    (function () {
+      try { sessionStorage.setItem('rcc_redirect_path', location.pathname + location.search); } catch (e) {}
+      var seg = location.pathname.split('/').filter(Boolean)[0] || '';
+      location.replace(seg ? '/' + seg + '/' : '/');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Bengali', 'Anek Bangla', sans-serif;
+      background: #f0f2f5;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: linear-gradient(135deg, #064e3b, #047857 60%, #065f46);
+      color: #fff;
+      text-align: center;
+      padding: 28px 16px 24px;
+    }
+    header .crest {
+      width: 52px; height: 52px; margin: 0 auto 10px;
+      border: 2px solid #f59e0b; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; color: #fbbf24;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    header h1 { font-family: 'Anek Bangla', sans-serif; font-size: 22px; font-weight: 800; line-height: 1.3; }
+    header p { font-size: 13px; color: rgba(255, 255, 255, 0.8); margin-top: 4px; }
+    main {
+      flex: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 32px 16px;
+    }
+    .code {
+      font-family: 'Anek Bangla', sans-serif;
+      font-size: 88px; font-weight: 800; line-height: 1;
+      color: #047857;
+    }
+    .code span { color: #f59e0b; }
+    h2 { font-family: 'Anek Bangla', sans-serif; font-size: 22px; font-weight: 700; margin-top: 12px; }
+    .desc { font-size: 14px; color: #6b7280; margin-top: 8px; max-width: 420px; line-height: 1.7; }
+    .btn {
+      display: inline-block;
+      margin-top: 22px;
+      padding: 12px 28px;
+      background: #047857; color: #fff; text-decoration: none;
+      font-weight: 700; font-size: 15px;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(4, 120, 87, 0.35);
+    }
+    .btn:hover { background: #065f46; }
+    .redirecting {
+      margin-top: 26px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: #6b7280;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 3px solid #d1fae5; border-top-color: #047857;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    footer {
+      text-align: center;
+      font-size: 12px; color: #9ca3af;
+      padding: 16px;
+      border-top: 1px solid #e5e7eb;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="crest">রা</div>
+    <h1>রাজশাহী কোর্ট কলেজ</h1>
+    <p>Rajshahi Court College, Rajpara, Rajshahi</p>
+  </header>
+  <main>
+    <div class="code">৪<span>০</span>৪</div>
+    <h2>দুঃখিত, এই পেজটি পাওয়া যায়নি</h2>
+    <p class="desc">আপনি যে লিঙ্কটি খুলেছেন সেটি ভুল হতে পারে, অথবা পেজটি সরিয়ে ফেলা হয়েছে। পুরনো কোনো লিঙ্ক থেকে এসে থাকলে হোমপেজ থেকে আবার খুঁজে দেখুন।</p>
+    <a class="btn" href="/test/">হোমে ফিরে যান</a>
+    <div class="redirecting">
+      <span class="spinner"></span>
+      <span>আপনাকে সঠিক পেজে নিয়ে যাওয়া হচ্ছে…</span>
+    </div>
+  </main>
+  <footer>রাজশাহী কোর্ট কলেজ &copy; ২০২৬ &middot; রাজপাড়া, রাজশাহী</footer>
+</body>
+</html>
