@@ -1,4 +1,27 @@
-import { SiteSettings, NoticeItem, GoverningPerson, FeatureCard, VideoItem, ImportantLink } from '../types';
+import { SiteSettings, NoticeItem, GoverningPerson, FeatureCard, VideoItem, ImportantLink, ThemePreset } from '../types';
+
+// Ready-made website theme templates. The site's main chrome reads the
+// selected preset through CSS variables (--theme-primary / --theme-dark /
+// --theme-accent) set in App.tsx; 'custom' uses the admin's own colours.
+export const THEME_PRESETS: ThemePreset[] = [
+  { id: 'emerald', nameBn: 'পান্না সবুজ (বর্তমান)', nameEn: 'Emerald (Current)', primary: '#047857', dark: '#064e3b', accent: '#f59e0b' },
+  { id: 'navy-teal', nameBn: 'গাঢ় নীল ও টিল', nameEn: 'Navy & Teal', primary: '#1e3a8a', dark: '#172554', accent: '#14b8a6' },
+  { id: 'maroon-gold', nameBn: 'মেরুন ও সোনালি', nameEn: 'Maroon & Gold', primary: '#7f1d1d', dark: '#450a0a', accent: '#d97706' },
+  { id: 'royal-blue', nameBn: 'রয়েল ব্লু', nameEn: 'Royal Blue', primary: '#1d4ed8', dark: '#172554', accent: '#f59e0b' },
+  { id: 'forest', nameBn: 'বন সবুজ', nameEn: 'Forest Green', primary: '#166534', dark: '#14532d', accent: '#84cc16' },
+];
+
+export function resolveTheme(settings: Pick<SiteSettings, 'themeId' | 'primaryColor' | 'accentColor'>): { primary: string; dark: string; accent: string } {
+  const preset = THEME_PRESETS.find(p => p.id === settings.themeId);
+  if (preset) return { primary: preset.primary, dark: preset.dark, accent: preset.accent };
+  // 'custom' (or an unknown id): use the admin's own colours; dark falls
+  // back to the primary colour when no separate dark shade is stored.
+  return {
+    primary: settings.primaryColor || '#047857',
+    dark: settings.primaryColor || '#047857',
+    accent: settings.accentColor || '#f59e0b',
+  };
+}
 
 export const defaultSiteSettings: SiteSettings = {
   collegeNameBn: "রাজশাহী কোর্ট কলেজ, রাজপাড়া, রাজশাহী",
@@ -19,6 +42,15 @@ export const defaultSiteSettings: SiteSettings = {
   crestUrl: "https://api.iconify.design/lucide:award.svg",
   copyrightBn: "All rights reserved © 2026, Rajshahi Court College. Design & Development by Md Ishtiak Islam",
   loginInstruction: "কলেজের অনুমোদিত অ্যাডমিনগণ শুধুমাত্র এই প্যানেলে লগইন করতে পারবেন। লগইন সমস্যা হলে কলেজ অফিসে যোগাযোগ করুন।",
+  // "Forgot password" link on the login panel — a wa.me link opens the
+  // WhatsApp chat, from which the user can then place a WhatsApp call.
+  // (A web link cannot force a WhatsApp voice call directly.)
+  forgotPasswordUrl: "https://wa.me/8801640092412",
+  forgotPasswordLabel: "পাসওয়ার্ড ভুলে গেছেন?",
+  // Website theme (see THEME_PRESETS above).
+  themeId: "emerald",
+  primaryColor: "#047857",
+  accentColor: "#f59e0b",
   updatedAt: new Date().toISOString(),
   customFields: [
     { id: "cf-1", title: "EIIN নম্বর", value: "126487", displayLocation: "both" },
@@ -1056,12 +1088,12 @@ export const defaultAdminTabs = [
   { id: "tab-3", key: "slider" as const, label: "হেডার স্লাইডার (৫ সে.)", order: 3, enabled: true },
   { id: "tab-4", key: "leadership" as const, label: "শিক্ষক ও ডুপ্লিকেট রো", order: 4, enabled: true },
   { id: "tab-5", key: "gallery" as const, label: "ছবি ও ভিডিও গ্যালারি", order: 5, enabled: true },
-  { id: "tab-6", key: "notices" as const, label: "নোটিশ ও জরুরি সংবাদ", order: 6, enabled: true },
-  { id: "tab-7", key: "cards" as const, label: "১৪ ফিচার কার্ড ও লিংক", order: 7, enabled: true },
+  { id: "tab-6", key: "notices" as const, label: "নোটিশ বোর্ড", order: 6, enabled: true },
+  { id: "tab-7", key: "cards" as const, label: "১৪টি সেবা কার্ড", order: 7, enabled: true },
   { id: "tab-8", key: "sidebar" as const, label: "সাইডবার উইজেট কাস্টমাইজ", order: 8, enabled: true },
-  { id: "tab-9", key: "menu_order" as const, label: "মেনু ক্রম ও সিরিয়াল নিয়ন্ত্রণ", order: 9, enabled: true },
+  { id: "tab-9", key: "menu_order" as const, label: "মেনু ক্রম ও সিরিয়াল", order: 9, enabled: true },
   { id: "tab-10", key: "rbac" as const, label: "রোল পারমিশন ও ইউজার লক", order: 10, enabled: true },
-  { id: "tab-11", key: "settings" as const, label: "ওয়েবসাইট সাধারণ সেটিংস", order: 11, enabled: true }
+  { id: "tab-11", key: "settings" as const, label: "সাধারণ সেটিংস", order: 11, enabled: true }
 ];
 
 // সাইডবার উইজেট সেটিংস
@@ -1081,6 +1113,15 @@ export const defaultSidebarWidgets = {
     { title: "দুদক অভিযোগ কেন্দ্র", code: "১০৬", color: "bg-amber-600" },
     { title: "দুর্যোগের আগাম বার্তা", code: "১০৯০", color: "bg-teal-700" },
     { title: "শিশু সহায়তা হেল্পলাইন", code: "১০৯৮", color: "bg-blue-600" }
+  ],
+  // Example Bangladesh public holidays (verified dates):
+  // 2026-12-16 বিজয় দিবস, 2026-12-25 বড়দিন, 2027-02-21 শহিদ দিবস /
+  // আন্তর্জাতিক মাতৃভাষা দিবস, 2027-03-26 স্বাধীনতা দিবস.
+  holidays: [
+    { date: "2026-12-16", occasion: "বিজয় দিবস" },
+    { date: "2026-12-25", occasion: "বড়দিন (যিশু খ্রিস্টের জন্মদিন)" },
+    { date: "2027-02-21", occasion: "শহিদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস" },
+    { date: "2027-03-26", occasion: "স্বাধীনতা দিবস" }
   ],
   banners: [
     {

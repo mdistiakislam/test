@@ -29,6 +29,22 @@ export interface SiteSettings {
   // Admin-editable instruction shown on the login panel (never credentials).
   // Empty = nothing shown on the login panel.
   loginInstruction?: string;
+  // "Forgot password" link on the login panel. Empty URL = button hidden.
+  forgotPasswordUrl?: string;
+  forgotPasswordLabel?: string;
+  // Website theme: preset id ('custom' = use primaryColor/accentColor below).
+  themeId?: string;
+  primaryColor?: string;
+  accentColor?: string;
+}
+
+export interface ThemePreset {
+  id: string;
+  nameBn: string;
+  nameEn: string;
+  primary: string;
+  dark: string;
+  accent: string;
 }
 
 export interface NoticeItem {
@@ -278,6 +294,13 @@ export interface HotlineItem {
   color: string;
 }
 
+// A college holiday / closed day shown red on the sidebar calendar.
+// date is ISO "YYYY-MM-DD" (Gregorian); occasion is shown on hover/click.
+export interface HolidayItem {
+  date: string;
+  occasion: string;
+}
+
 export interface AwarenessBanner {
   id: string;
   title: string;
@@ -313,4 +336,6 @@ export interface SidebarWidgetSettings {
   customHotlines: HotlineItem[];
   banners: AwarenessBanner[];
   customWidgets?: CustomSidebarWidget[];
+  // Admin-managed holidays / closed days for the sidebar calendar.
+  holidays?: HolidayItem[];
 }

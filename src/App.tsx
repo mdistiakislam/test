@@ -58,7 +58,8 @@ import {
   defaultMeritoriousStudents,
   defaultStudentRoutines,
   defaultStudentSupplements,
-  defaultStudentAssignments
+  defaultStudentAssignments,
+  resolveTheme
 } from './data/defaultCollegeData';
 import { defaultPages } from './data/defaultPagesData';
 
@@ -362,8 +363,19 @@ export default function App() {
 
   const currentPage = (viewMode === 'page' && currentPageSlug) ? findPageBySlug(currentPageSlug) : null;
 
+  // Website theme (admin Settings → "ওয়েবসাইট থিম কালার"). The preset /
+  // custom colours become CSS variables on the app root; the main chrome
+  // surfaces (Header, heroes, primary buttons, NoticeBoard, Footer) read
+  // them via var(--theme-primary) / var(--theme-dark) / var(--theme-accent).
+  const theme = resolveTheme(settings);
+  const themeVars = {
+    '--theme-primary': theme.primary,
+    '--theme-dark': theme.dark,
+    '--theme-accent': theme.accent,
+  } as React.CSSProperties;
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#f0f2f5] text-gray-800 antialiased selection:bg-emerald-700 selection:text-white">
+    <div style={themeVars} className="min-h-screen flex flex-col bg-[#f0f2f5] text-gray-800 antialiased selection:bg-emerald-700 selection:text-white">
       {/* Top Banner, 5-Second Slider & Navigation with Reorderable Menus */}
       <Header
         settings={settings}
@@ -491,7 +503,7 @@ export default function App() {
                       setCurrentPageSlug(null);
                       setAdminPreviewSlug(null);
                     }}
-                    className="mt-4 px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold cursor-pointer"
+                    className="mt-4 px-4 py-2 bg-[var(--theme-primary)] hover:opacity-90 text-white rounded-lg text-xs font-bold cursor-pointer"
                   >
                     ← হোমে ফিরে যান
                   </button>
@@ -572,7 +584,7 @@ export default function App() {
           setEditPageSlugInAdmin(currentPageSlug);
           setIsAdminOpen(true);
         }}
-        className="fixed bottom-6 left-6 z-40 px-3.5 py-2 bg-emerald-900 hover:bg-emerald-950 text-white rounded-full flex items-center space-x-2 shadow-xl border border-emerald-600 text-xs font-semibold backdrop-blur-xs transition-all hover:scale-105"
+        className="fixed bottom-6 left-6 z-40 px-3.5 py-2 bg-[var(--theme-dark)] hover:opacity-90 text-white rounded-full flex items-center space-x-2 shadow-xl border border-emerald-600 text-xs font-semibold backdrop-blur-xs transition-all hover:scale-105"
         title="কলেজ লগইন ও ম্যানেজমেন্ট পোর্টাল"
       >
         <Lock className="w-4 h-4 text-amber-300" />

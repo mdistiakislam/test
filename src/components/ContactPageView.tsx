@@ -8,9 +8,8 @@ import {
   CheckCircle2, 
   Printer, 
   ArrowLeft, 
-  Building, 
-  Edit, 
-  ShieldCheck,
+  Building,
+  Edit,
   Table as TableIcon
 } from 'lucide-react';
 import { SiteSettings, CustomPage } from '../types';
@@ -110,28 +109,8 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
         </div>
       </div>
 
-      {/* Admin Notice Bar when Logged In */}
-      {isActuallyLoggedIn && page && onEditPage && (
-        <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-b border-emerald-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900">
-          <div className="flex items-center gap-2">
-            <span className="p-1 bg-emerald-700 text-white rounded">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
-            </span>
-            <span className="font-bold">মাস্টার অ্যাডমিন কন্ট্রোল:</span>
-            <span>কন্টাক্ট পেজের তথ্য, ফোন নম্বর বা যোগাযোগের তালিকা এডিট করতে পাশের বাটনে ক্লিক করুন।</span>
-          </div>
-          <button
-            onClick={() => onEditPage(page)}
-            className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold rounded shadow-xs"
-          >
-            <Edit className="w-3 h-3 text-amber-300" />
-            <span>কন্টাক্ট পেজ এডিট করুন</span>
-          </button>
-        </div>
-      )}
-
       {/* Hero Header */}
-      <div className="p-6 bg-linear-to-r from-emerald-900 via-teal-900 to-emerald-950 text-white">
+      <div className="p-6 text-white" style={{ background: 'linear-gradient(to right, var(--theme-dark), var(--theme-primary))' }}>
         <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-wide font-serif">
           {page?.title || 'যোগাযোগ ও সহায়তা কেন্দ্র (Contact Us)'}
         </h1>
@@ -304,7 +283,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
 
                 <button
                   type="submit"
-                  className="w-full sm:w-auto px-6 py-2 bg-emerald-800 hover:bg-emerald-900 text-white font-bold rounded-lg shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-2 bg-[var(--theme-primary)] hover:opacity-90 text-white font-bold rounded-lg shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5 text-amber-300" />
                   <span>বার্তা পাঠান</span>

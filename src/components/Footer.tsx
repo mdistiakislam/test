@@ -13,7 +13,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, onOpenAdmin }) => {
   };
 
   return (
-    <footer className="w-full bg-[#1e2329] text-gray-300 text-xs mt-12 border-t-4 border-emerald-700 relative">
+    <footer className="w-full bg-[#1e2329] text-gray-300 text-xs mt-12 border-t-4 border-[var(--theme-primary)] relative">
       {/* College Information Strip */}
       <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 border-b border-gray-700/60">
         <div>
@@ -61,7 +61,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, onOpenAdmin }) => {
           </p>
           <button
             onClick={onOpenAdmin}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-white rounded text-xs font-semibold transition-colors"
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-[var(--theme-primary)] hover:opacity-90 text-white rounded text-xs font-semibold transition-colors"
           >
             <Shield className="w-3.5 h-3.5 text-amber-300" />
             <span>কলেজ লগইন</span>

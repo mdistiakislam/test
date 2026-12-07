@@ -10,8 +10,7 @@ import {
   Folder,
   Edit,
   Share2,
-  Printer,
-  ShieldCheck
+  Printer
 } from 'lucide-react';
 import { CustomPage } from '../types';
 
@@ -61,7 +60,7 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
           {isActuallyLoggedIn && onEditPage && (
             <button
               onClick={() => onEditPage(page)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded font-bold text-xs transition-all shadow-xs ring-2 ring-emerald-500/50 hover:scale-102"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--theme-primary)] hover:opacity-90 text-white rounded font-bold text-xs transition-all shadow-xs ring-2 ring-emerald-500/50 hover:scale-102"
               title="লগইন অবস্থায় এই পেজটি সরাসরি এডিট করুন"
             >
               <Edit className="w-3.5 h-3.5 text-amber-300" />
@@ -78,26 +77,6 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
           </button>
         </div>
       </div>
-
-      {/* Admin Notice Bar when Logged In */}
-      {isActuallyLoggedIn && onEditPage && (
-        <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-b border-emerald-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900">
-          <div className="flex items-center gap-2">
-            <span className="p-1 bg-emerald-700 text-white rounded">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
-            </span>
-            <span className="font-bold">মাস্টার অ্যাডমিন কন্ট্রোল:</span>
-            <span>আপনি লগইন অবস্থায় আছেন। এই পেজের সমস্ত টেক্সট, টেবিল বা ড্রাইভ ফাইল এডিট করতে পাশের বাটনে ক্লিক করুন।</span>
-          </div>
-          <button
-            onClick={() => onEditPage(page)}
-            className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold rounded shadow-xs transition-colors"
-          >
-            <Edit className="w-3 h-3 text-amber-300" />
-            <span>এই পেজ এডিট করুন</span>
-          </button>
-        </div>
-      )}
 
       {/* Featured Header & Banner */}
       <div className="p-4 sm:p-6 pb-2">
@@ -163,7 +142,7 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
             <div className="overflow-x-auto border border-gray-300 rounded shadow-2xs">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead>
-                  <tr className="bg-emerald-900 text-white font-semibold">
+                  <tr className="bg-[var(--theme-dark)] text-white font-semibold">
                     {page.table.headers.map((h, idx) => (
                       <th key={idx} className="p-2.5 sm:p-3 border border-emerald-800 tracking-wider">
                         {h}
@@ -247,15 +226,6 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
           <span>হোম পেজে ফিরে যান</span>
         </button>
 
-        {isActuallyLoggedIn && onEditPage && (
-          <button
-            onClick={() => onEditPage(page)}
-            className="text-emerald-800 hover:underline font-semibold flex items-center gap-1"
-          >
-            <Edit className="w-3 h-3" />
-            <span>এই পেজটি এডিট করতে ক্লিক করুন</span>
-          </button>
-        )}
       </div>
     </article>
   );

@@ -16,23 +16,23 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = ({
   return (
     <div className="w-full bg-white border border-gray-300 rounded shadow-xs mb-6 overflow-hidden">
       {/* Header with globe icon */}
-      <div className="p-3 border-b border-gray-200 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
+      <div className="p-3 border-b border-gray-200 flex items-center justify-between" style={{ background: 'linear-gradient(to right, var(--theme-primary), var(--theme-dark))' }}>
         <div className="flex items-center space-x-2.5">
-          {/* Green leaf globe icon badge */}
-          <div className="w-9 h-9 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-700 shadow-2xs">
+          {/* Globe icon badge in the theme colour */}
+          <div className="w-9 h-9 rounded-full bg-white/15 border border-white/40 flex items-center justify-center text-white shadow-2xs">
             <Globe className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base md:text-lg font-bold text-gray-800 tracking-tight font-serif">
+            <h3 className="text-base md:text-lg font-bold text-white tracking-tight font-serif">
               Notice Board (নোটিশ বোর্ড)
             </h3>
-            <p className="text-[11px] text-gray-500">সর্বশেষ বিজ্ঞপ্তি ও আদেশসমূহ</p>
+            <p className="text-[11px] text-white/80">সর্বশেষ বিজ্ঞপ্তি ও আদেশসমূহ</p>
           </div>
         </div>
 
         <button
           onClick={onViewAllNotices}
-          className="text-xs text-emerald-700 hover:text-emerald-900 font-semibold flex items-center gap-1 hover:underline"
+          className="text-xs text-white hover:text-white/80 font-semibold flex items-center gap-1 hover:underline"
         >
           <span>আর্কাইভ</span>
           <ArrowRight className="w-3.5 h-3.5" />

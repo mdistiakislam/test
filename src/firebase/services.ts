@@ -1258,13 +1258,16 @@ export async function fetchSidebarWidgets(): Promise<SidebarWidgetSettings> {
     const snap = await getDoc(doc(db, 'settings', 'sidebar_widgets'));
     if (snap.exists()) {
       const data = snap.data() as SidebarWidgetSettings;
-      setLocal('sidebar_widgets', data);
-      return data;
+      // Merge over defaults so a doc saved before a new field (e.g.
+      // holidays) existed does not drop that field.
+      const merged: SidebarWidgetSettings = { ...defaultSidebarWidgets, ...data };
+      setLocal('sidebar_widgets', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Fallback local sidebar widgets', err);
   }
-  return getLocal<SidebarWidgetSettings>('sidebar_widgets', defaultSidebarWidgets);
+  return { ...defaultSidebarWidgets, ...getLocal<SidebarWidgetSettings>('sidebar_widgets', defaultSidebarWidgets) };
 }
 
 export async function saveSidebarWidgets(data: SidebarWidgetSettings): Promise<void> {

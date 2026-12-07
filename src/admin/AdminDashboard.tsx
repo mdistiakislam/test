@@ -116,9 +116,10 @@ import {
   CustomFirebaseConfig
 } from '../firebase/config';
 import { 
-  defaultNavMenuItems, 
-  defaultAdminTabs, 
+  defaultNavMenuItems,
+  defaultAdminTabs,
   defaultSidebarWidgets,
+  THEME_PRESETS,
   defaultMeritoriousStudents,
   defaultStudentRoutines,
   defaultStudentSupplements,
@@ -293,6 +294,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [formDataSettings, setFormDataSettings] = useState<SiteSettings>({ ...settings });
   const [currentNavItems, setCurrentNavItems] = useState<NavMenuItem[]>([...navMenuItems]);
   const [currentAdminTabs, setCurrentAdminTabs] = useState<AdminTabItem[]>([...adminTabs]);
+  // Inline rename state for the Menu Order control (Task 2).
+  const [editingNavId, setEditingNavId] = useState<string | null>(null);
+  const [navEditBn, setNavEditBn] = useState('');
+  const [navEditEn, setNavEditEn] = useState('');
+  const [editingTabId, setEditingTabId] = useState<string | null>(null);
+  const [tabEditLabel, setTabEditLabel] = useState('');
+  // New-holiday form state for the Sidebar Widgets tab (Task 4).
+  const [newHolidayDate, setNewHolidayDate] = useState('');
+  const [newHolidayOccasion, setNewHolidayOccasion] = useState('');
+
+  // Dashboard tab button label — reads the (renamable) admin-tab list so a
+  // rename in Menu Order actually changes the tab button text. The
+  // 'database' tab is not in AdminTabItem, so it keeps its hardcoded label.
+  const adminTabLabel = (key: string, fallback: string): string =>
+    currentAdminTabs.find(t => t.key === key)?.label || fallback;
   const [currentWidgets, setCurrentWidgets] = useState<SidebarWidgetSettings>({ ...sidebarWidgets });
 
   // Pages CMS State
@@ -853,6 +869,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     onRefreshData();
   };
 
+  // ================= 6b. MENU RENAME (website nav + admin tabs) =================
+  const handleSaveNavRename = async (id: string) => {
+    const bn = navEditBn.trim();
+    if (!bn) {
+      showStatus('মেনুর বাংলা নাম দিন', 'error');
+      return;
+    }
+    const updated = currentNavItems.map(item =>
+      item.id === id ? { ...item, labelBn: bn, labelEn: navEditEn.trim() || item.labelEn } : item
+    );
+    setCurrentNavItems(updated);
+    await saveNavMenuItems(updated);
+    onRefreshData();
+    setEditingNavId(null);
+    showStatus('মেনুর নাম সফলভাবে পরিবর্তন হয়েছে!');
+  };
+
+  const handleSaveTabRename = async (id: string) => {
+    const label = tabEditLabel.trim();
+    if (!label) {
+      showStatus('ট্যাবের নাম দিন', 'error');
+      return;
+    }
+    const updated = currentAdminTabs.map(tab =>
+      tab.id === id ? { ...tab, label } : tab
+    );
+    setCurrentAdminTabs(updated);
+    await saveAdminTabs(updated);
+    onRefreshData();
+    setEditingTabId(null);
+    showStatus('ড্যাশবোর্ড ট্যাবের নাম সফলভাবে পরিবর্তন হয়েছে!');
+  };
+
   const handleMoveAdminTab = async (index: number, direction: 'up' | 'down') => {
     if (direction === 'up' && index === 0) return;
     if (direction === 'down' && index === currentAdminTabs.length - 1) return;
@@ -1045,6 +1094,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </button>
                 </div>
 
+                {/* Forgot password — custom link set in Settings (General).
+                    A wa.me link opens the WhatsApp chat, from which the user
+                    can then place a WhatsApp call; a web link cannot force a
+                    WhatsApp voice call directly. */}
+                {settings.forgotPasswordUrl?.trim() ? (
+                  <div className="text-center">
+                    <a
+                      href={settings.forgotPasswordUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-block text-xs text-emerald-800 hover:text-emerald-950 font-semibold underline"
+                    >
+                      {settings.forgotPasswordLabel?.trim() || 'পাসওয়ার্ড ভুলে গেছেন?'}
+                    </a>
+                  </div>
+                ) : null}
+
                 {/* Login instruction (admin-editable from Settings — never shows credentials) */}
                 {settings.loginInstruction?.trim() ? (
                   <div className="bg-emerald-50 p-2.5 rounded border border-emerald-200 text-[11px] text-emerald-900 text-center">
@@ -1131,7 +1197,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <Layers className="w-3.5 h-3.5 text-emerald-700" />
-              <span>পেজ ও সেল টেবিল ({pages.length})</span>
+              <span>{adminTabLabel('pages', 'পেজ ও সেল টেবিল')} ({pages.length})</span>
             </button>
           )}
 
@@ -1145,7 +1211,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <GraduationCap className="w-3.5 h-3.5 text-emerald-700" />
-              <span>শিক্ষার্থী মেনু ও রেজাল্ট</span>
+              <span>{adminTabLabel('students', 'শিক্ষার্থী মেনু ও রেজাল্ট')}</span>
             </button>
           )}
 
@@ -1159,7 +1225,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <Sliders className="w-3.5 h-3.5 text-emerald-700" />
-              <span>হেডার স্লাইডার (৫ সে.)</span>
+              <span>{adminTabLabel('slider', 'হেডার স্লাইডার (৫ সে.)')}</span>
             </button>
           )}
 
@@ -1173,7 +1239,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              <span>শিক্ষক ও ডুপ্লিকেট রো</span>
+              <span>{adminTabLabel('leadership', 'শিক্ষক ও ডুপ্লিকেট রো')}</span>
             </button>
           )}
 
@@ -1187,7 +1253,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <Layout className="w-3.5 h-3.5 text-emerald-700" />
-              <span>সাইডবার উইজেট কাস্টমাইজ</span>
+              <span>{adminTabLabel('sidebar', 'সাইডবার উইজেট কাস্টমাইজ')}</span>
             </button>
           )}
 
@@ -1201,7 +1267,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <ArrowUp className="w-3.5 h-3.5 text-emerald-700" />
-              <span>মেনু ক্রম ও সিরিয়াল</span>
+              <span>{adminTabLabel('menu_order', 'মেনু ক্রম ও সিরিয়াল')}</span>
             </button>
           )}
 
@@ -1215,7 +1281,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <ImageIcon className="w-3.5 h-3.5" />
-              <span>ছবি ও ভিডিও গ্যালারি</span>
+              <span>{adminTabLabel('gallery', 'ছবি ও ভিডিও গ্যালারি')}</span>
             </button>
           )}
 
@@ -1229,7 +1295,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>নোটিশ বোর্ড ({notices.length})</span>
+              <span>{adminTabLabel('notices', 'নোটিশ বোর্ড')} ({notices.length})</span>
             </button>
           )}
 
@@ -1243,7 +1309,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
-              <span>১৪টি সেবা কার্ড</span>
+              <span>{adminTabLabel('cards', '১৪টি সেবা কার্ড')}</span>
             </button>
           )}
 
@@ -1257,7 +1323,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
-              <span>রোল পারমিশন ও ইউজার লক</span>
+              <span>{adminTabLabel('rbac', 'রোল পারমিশন ও ইউজার লক')}</span>
             </button>
           )}
 
@@ -1271,7 +1337,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <Settings className="w-3.5 h-3.5" />
-              <span>সাধারণ সেটিংস</span>
+              <span>{adminTabLabel('settings', 'সাধারণ সেটিংস')}</span>
             </button>
           )}
 
@@ -3478,6 +3544,100 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                   )}
                 </div>
+
+                {/* Calendar & Holidays Editor — red-marked days on the sidebar calendar */}
+                <div className="space-y-2 pt-3 border-t">
+                  <h4 className="font-bold text-gray-800 text-sm">ক্যালেন্ডার ও ছুটির দিন (Calendar Holidays)</h4>
+                  <p className="text-[11px] text-gray-500">
+                    শুক্রবার ও শনিবার সাপ্তাহিক ছুটি হিসেবে ক্যালেন্ডারে এমনিতেই লাল থাকে। এখানে যেকোনো ছুটির দিন বা প্রতিষ্ঠান বন্ধের দিন যোগ করুন — সেটিও ক্যালেন্ডারে লাল হবে, আর দিনটিতে ক্লিক/হোভার করলে ছুটির উপলক্ষ দেখা যাবে।
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr_auto] gap-2 items-end bg-white p-2.5 border rounded">
+                    <div>
+                      <label className="text-[10px] text-gray-500 block">ছুটির তারিখ</label>
+                      <input
+                        type="date"
+                        value={newHolidayDate}
+                        onChange={(e) => setNewHolidayDate(e.target.value)}
+                        className="w-full p-1.5 border rounded bg-white text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-gray-500 block">ছুটির উপলক্ষ</label>
+                      <input
+                        type="text"
+                        value={newHolidayOccasion}
+                        onChange={(e) => setNewHolidayOccasion(e.target.value)}
+                        placeholder="যেমন: বিজয় দিবস"
+                        className="w-full p-1.5 border rounded bg-white text-xs"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!newHolidayDate) {
+                          showStatus('ছুটির তারিখ দিন', 'error');
+                          return;
+                        }
+                        if (!newHolidayOccasion.trim()) {
+                          showStatus('ছুটির উপলক্ষ লিখুন', 'error');
+                          return;
+                        }
+                        const existing = currentWidgets.holidays || [];
+                        if (existing.some(h => h.date === newHolidayDate)) {
+                          showStatus('এই তারিখে ইতিমধ্যে একটি ছুটি যোগ করা আছে', 'error');
+                          return;
+                        }
+                        const updated = [...existing, { date: newHolidayDate, occasion: newHolidayOccasion.trim() }]
+                          .sort((a, b) => a.date.localeCompare(b.date));
+                        setCurrentWidgets({ ...currentWidgets, holidays: updated });
+                        setNewHolidayDate('');
+                        setNewHolidayOccasion('');
+                        showStatus('ছুটির দিন যোগ করা হয়েছে! পরিবর্তন কার্যকর করতে "সাইডবার সেটিংস সংরক্ষণ" বাটনে ক্লিক করুন।');
+                      }}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded text-xs font-bold cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>ছুটি যোগ করুন</span>
+                    </button>
+                  </div>
+                  {(currentWidgets.holidays || []).length === 0 ? (
+                    <p className="text-gray-400 text-center py-3 text-xs border border-dashed rounded bg-gray-50">
+                      কোনো ছুটির দিন যোগ করা হয়নি।
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {(currentWidgets.holidays || []).map((holiday, idx) => (
+                        <div key={`${holiday.date}-${idx}`} className="p-2 border rounded bg-white flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-red-600 text-white font-mono font-bold text-[10px]">
+                              {holiday.date}
+                            </span>
+                            <span className="font-medium text-gray-800 text-xs">{holiday.occasion}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              requestConfirmation(
+                                'ছুটির দিন মুছে ফেলবেন?',
+                                `আপনি কি নিশ্চিত যে "${holiday.occasion}" (${holiday.date}) তালিকা থেকে মুছে ফেলতে চান?`,
+                                () => {
+                                  const updated = (currentWidgets.holidays || []).filter((_, i) => i !== idx);
+                                  setCurrentWidgets({ ...currentWidgets, holidays: updated });
+                                  showStatus('ছুটির দিন মুছে ফেলা হয়েছে! পরিবর্তন কার্যকর করতে "সাইডবার সেটিংস সংরক্ষণ" বাটনে ক্লিক করুন।');
+                                },
+                                'হ্যাঁ, মুছে ফেলুন'
+                              );
+                            }}
+                            className="p-1.5 border border-red-200 rounded bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer"
+                            title="ছুটির দিন মুছে ফেলুন"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
@@ -3494,46 +3654,101 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                 <div className="space-y-1.5">
                   {currentNavItems.map((item, idx) => (
-                    <div key={item.id} className="p-2.5 bg-gray-50 rounded border border-gray-200 flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <span className="w-6 h-6 rounded-full bg-emerald-900 text-white font-mono font-bold flex items-center justify-center text-xs">
-                          {item.order}
-                        </span>
-                        <div>
-                          <span className="font-bold text-gray-900 text-xs">{item.labelBn}</span>
-                          <span className="text-gray-500 text-[11px] ml-1">({item.labelEn})</span>
+                    <div key={item.id} className="p-2.5 bg-gray-50 rounded border border-gray-200">
+                      {editingNavId === item.id ? (
+                        <div className="space-y-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                              <label className="text-[10px] text-gray-500 block">মেনুর নাম (বাংলা)</label>
+                              <input
+                                type="text"
+                                value={navEditBn}
+                                onChange={(e) => setNavEditBn(e.target.value)}
+                                className="w-full p-1.5 border rounded bg-white text-xs font-bold"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[10px] text-gray-500 block">মেনুর নাম (English)</label>
+                              <input
+                                type="text"
+                                value={navEditEn}
+                                onChange={(e) => setNavEditEn(e.target.value)}
+                                className="w-full p-1.5 border rounded bg-white text-xs"
+                              />
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSaveNavRename(item.id)}
+                              className="px-3 py-1.5 bg-emerald-800 text-white rounded text-[11px] font-bold hover:bg-emerald-900 cursor-pointer"
+                            >
+                              সংরক্ষণ করুন
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingNavId(null)}
+                              className="px-3 py-1.5 bg-white border rounded text-[11px] font-bold text-gray-700 hover:bg-gray-100 cursor-pointer"
+                            >
+                              বাতিল
+                            </button>
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3">
+                            <span className="w-6 h-6 rounded-full bg-emerald-900 text-white font-mono font-bold flex items-center justify-center text-xs">
+                              {item.order}
+                            </span>
+                            <div>
+                              <span className="font-bold text-gray-900 text-xs">{item.labelBn}</span>
+                              <span className="text-gray-500 text-[11px] ml-1">({item.labelEn})</span>
+                            </div>
+                          </div>
 
-                      <div className="flex items-center space-x-2">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleNavItem(item.id)}
-                          className={`px-2 py-1 rounded text-[10px] font-semibold ${
-                            item.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-600'
-                          }`}
-                        >
-                          {item.enabled ? 'সক্রিয়' : 'লুকানো'}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() => handleMoveNavItem(idx, 'up')}
-                          className="p-1 border rounded bg-white hover:bg-gray-100 disabled:opacity-40"
-                          title="উপরে নিন (Move Up)"
-                        >
-                          <ArrowUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === currentNavItems.length - 1}
-                          onClick={() => handleMoveNavItem(idx, 'down')}
-                          className="p-1 border rounded bg-white hover:bg-gray-100 disabled:opacity-40"
-                          title="নিচে নিন (Move Down)"
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                          <div className="flex items-center space-x-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingNavId(item.id);
+                                setNavEditBn(item.labelBn);
+                                setNavEditEn(item.labelEn || '');
+                              }}
+                              className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                              title="মেনুর নাম পরিবর্তন করুন"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleNavItem(item.id)}
+                              className={`px-2 py-1 rounded text-[10px] font-semibold ${
+                                item.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-600'
+                              }`}
+                            >
+                              {item.enabled ? 'সক্রিয়' : 'লুকানো'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={() => handleMoveNavItem(idx, 'up')}
+                              className="p-1 border rounded bg-white hover:bg-gray-100 disabled:opacity-40"
+                              title="উপরে নিন (Move Up)"
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === currentNavItems.length - 1}
+                              onClick={() => handleMoveNavItem(idx, 'down')}
+                              className="p-1 border rounded bg-white hover:bg-gray-100 disabled:opacity-40"
+                              title="নিচে নিন (Move Down)"
+                            >
+                              <ArrowDown className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -3547,26 +3762,67 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {currentAdminTabs.map((tab, idx) => (
-                    <div key={tab.id} className="p-2 bg-gray-50 rounded border flex items-center justify-between">
-                      <span className="font-medium text-gray-800 text-xs">{idx + 1}. {tab.label}</span>
-                      <div className="flex space-x-1">
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() => handleMoveAdminTab(idx, 'up')}
-                          className="p-1 border rounded bg-white disabled:opacity-30"
-                        >
-                          <ArrowUp className="w-3 h-3" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === currentAdminTabs.length - 1}
-                          onClick={() => handleMoveAdminTab(idx, 'down')}
-                          className="p-1 border rounded bg-white disabled:opacity-30"
-                        >
-                          <ArrowDown className="w-3 h-3" />
-                        </button>
-                      </div>
+                    <div key={tab.id} className="p-2 bg-gray-50 rounded border">
+                      {editingTabId === tab.id ? (
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            value={tabEditLabel}
+                            onChange={(e) => setTabEditLabel(e.target.value)}
+                            className="w-full p-1.5 border rounded bg-white text-xs font-bold"
+                            placeholder="ট্যাবের নাম"
+                          />
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSaveTabRename(tab.id)}
+                              className="px-3 py-1 bg-emerald-800 text-white rounded text-[11px] font-bold hover:bg-emerald-900 cursor-pointer"
+                            >
+                              সংরক্ষণ করুন
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingTabId(null)}
+                              className="px-3 py-1 bg-white border rounded text-[11px] font-bold text-gray-700 hover:bg-gray-100 cursor-pointer"
+                            >
+                              বাতিল
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium text-gray-800 text-xs">{idx + 1}. {tab.label}</span>
+                          <div className="flex space-x-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingTabId(tab.id);
+                                setTabEditLabel(tab.label);
+                              }}
+                              className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                              title="ট্যাবের নাম পরিবর্তন করুন"
+                            >
+                              <Edit className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={() => handleMoveAdminTab(idx, 'up')}
+                              className="p-1 border rounded bg-white disabled:opacity-30"
+                            >
+                              <ArrowUp className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === currentAdminTabs.length - 1}
+                              onClick={() => handleMoveAdminTab(idx, 'down')}
+                              className="p-1 border rounded bg-white disabled:opacity-30"
+                            >
+                              <ArrowDown className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -4456,6 +4712,145 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 />
                 <p className="text-[11px] text-gray-500">
                   সংরক্ষণ করতে উপরের "সকল সেটিংস সংরক্ষণ" বাটনে ক্লিক করুন।
+                </p>
+              </div>
+
+              {/* 2c. Forgot Password Button (login panel link) */}
+              <div className="p-4 bg-emerald-50/50 rounded-xl border border-emerald-200/70 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="font-bold text-emerald-950 text-xs sm:text-sm">পাসওয়ার্ড ভুলে গেছেন বাটন</h4>
+                    <p className="text-[11px] text-gray-600">
+                      লগইন প্যানেলে "পাসওয়ার্ড ভুলে গেছেন?" বাটনে ক্লিক করলে এই লিংকটি নতুন ট্যাবে খুলবে। WhatsApp লিংক (wa.me/...) দিলে WhatsApp চ্যাট খুলবে, সেখান থেকে কল করা যাবে — ওয়েব লিংক দিয়ে সরাসরি WhatsApp কল শুরু করা যায় না। লিংক ফাঁকা রাখলে বাটনটি দেখাবে না।
+                    </p>
+                  </div>
+                  {formDataSettings.forgotPasswordUrl?.trim() ? (
+                    <button
+                      type="button"
+                      onClick={() => setFormDataSettings({ ...formDataSettings, forgotPasswordUrl: '' })}
+                      className="px-3 py-1.5 bg-white border border-red-300 text-red-700 rounded text-[11px] font-bold hover:bg-red-50 shrink-0 cursor-pointer"
+                    >
+                      লিংক মুছে ফেলুন
+                    </button>
+                  ) : null}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-1">লিংক (URL)</label>
+                    <input
+                      type="url"
+                      value={formDataSettings.forgotPasswordUrl || ''}
+                      onChange={(e) => setFormDataSettings({ ...formDataSettings, forgotPasswordUrl: e.target.value })}
+                      placeholder="https://wa.me/8801640092412"
+                      className="w-full p-2 border border-gray-300 rounded font-mono text-[11px] bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-1">বাটনের লেখা</label>
+                    <input
+                      type="text"
+                      value={formDataSettings.forgotPasswordLabel || ''}
+                      onChange={(e) => setFormDataSettings({ ...formDataSettings, forgotPasswordLabel: e.target.value })}
+                      placeholder="পাসওয়ার্ড ভুলে গেছেন?"
+                      className="w-full p-2 border border-gray-300 rounded text-xs bg-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 2d. Website Theme Colour */}
+              <div className="p-4 bg-emerald-50/50 rounded-xl border border-emerald-200/70 space-y-3">
+                <div>
+                  <h4 className="font-bold text-emerald-950 text-xs sm:text-sm">ওয়েবসাইট থিম কালার</h4>
+                  <p className="text-[11px] text-gray-600">
+                    একটি রেডি থিম বেছে নিন, অথবা নিজের রং ঠিক করুন। থিম বদলালে ওয়েবসাইটের হেডার, হিরো ব্যানার, মূল বাটন, নোটিশ বোর্ড ও ফুটারের রং বদলে যাবে।
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                  {THEME_PRESETS.map((preset) => {
+                    const selected = (formDataSettings.themeId || 'emerald') === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => setFormDataSettings({
+                          ...formDataSettings,
+                          themeId: preset.id,
+                          primaryColor: preset.primary,
+                          accentColor: preset.accent,
+                        })}
+                        className={`p-2.5 rounded-lg border-2 text-left bg-white transition-all cursor-pointer ${
+                          selected ? 'border-emerald-700 ring-2 ring-emerald-500/40' : 'border-gray-200 hover:border-gray-400'
+                        }`}
+                      >
+                        <span className="flex gap-1 mb-1.5">
+                          <span className="w-6 h-6 rounded" style={{ backgroundColor: preset.primary }} />
+                          <span className="w-6 h-6 rounded" style={{ backgroundColor: preset.dark }} />
+                          <span className="w-6 h-6 rounded" style={{ backgroundColor: preset.accent }} />
+                        </span>
+                        <span className="block text-[11px] font-bold text-gray-900 leading-tight">{preset.nameBn}</span>
+                        <span className="block text-[10px] text-gray-500">{preset.nameEn}</span>
+                        {selected && <span className="block text-[10px] font-bold text-emerald-700 mt-0.5">✓ নির্বাচিত</span>}
+                      </button>
+                    );
+                  })}
+                  <button
+                    key="custom"
+                    type="button"
+                    onClick={() => setFormDataSettings({ ...formDataSettings, themeId: 'custom' })}
+                    className={`p-2.5 rounded-lg border-2 text-left bg-white transition-all cursor-pointer ${
+                      formDataSettings.themeId === 'custom' ? 'border-emerald-700 ring-2 ring-emerald-500/40' : 'border-gray-200 hover:border-gray-400'
+                    }`}
+                  >
+                    <span className="flex gap-1 mb-1.5">
+                      <span className="w-6 h-6 rounded border border-dashed border-gray-400 flex items-center justify-center text-[10px] font-bold text-gray-500">+</span>
+                      <span className="w-6 h-6 rounded bg-gradient-to-br from-red-500 via-amber-400 to-blue-600" />
+                    </span>
+                    <span className="block text-[11px] font-bold text-gray-900 leading-tight">কাস্টম রং</span>
+                    <span className="block text-[10px] text-gray-500">নিজের রং বেছে নিন</span>
+                    {formDataSettings.themeId === 'custom' && <span className="block text-[10px] font-bold text-emerald-700 mt-0.5">✓ নির্বাচিত</span>}
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-1">মূল রং (Primary)</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={/^#[0-9a-fA-F]{6}$/.test(formDataSettings.primaryColor || '') ? (formDataSettings.primaryColor as string) : '#047857'}
+                        onChange={(e) => setFormDataSettings({ ...formDataSettings, themeId: 'custom', primaryColor: e.target.value })}
+                        className="w-10 h-9 p-0.5 border rounded bg-white cursor-pointer shrink-0"
+                      />
+                      <input
+                        type="text"
+                        value={formDataSettings.primaryColor || ''}
+                        onChange={(e) => setFormDataSettings({ ...formDataSettings, themeId: 'custom', primaryColor: e.target.value })}
+                        placeholder="#047857"
+                        className="flex-1 p-2 border border-gray-300 rounded font-mono text-[11px] bg-white"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-1">অ্যাকসেন্ট রং (Accent)</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={/^#[0-9a-fA-F]{6}$/.test(formDataSettings.accentColor || '') ? (formDataSettings.accentColor as string) : '#f59e0b'}
+                        onChange={(e) => setFormDataSettings({ ...formDataSettings, themeId: 'custom', accentColor: e.target.value })}
+                        className="w-10 h-9 p-0.5 border rounded bg-white cursor-pointer shrink-0"
+                      />
+                      <input
+                        type="text"
+                        value={formDataSettings.accentColor || ''}
+                        onChange={(e) => setFormDataSettings({ ...formDataSettings, themeId: 'custom', accentColor: e.target.value })}
+                        placeholder="#f59e0b"
+                        className="flex-1 p-2 border border-gray-300 rounded font-mono text-[11px] bg-white"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <p className="text-[11px] text-gray-500">
+                  সংরক্ষণ করতে উপরের "সকল সেটিংস সংরক্ষণ" বাটনে ক্লিক করুন। কাস্টম রং বদলালে থিম স্বয়ংক্রিয়ভাবে "কাস্টম রং" হয়ে যাবে।
                 </p>
               </div>
 

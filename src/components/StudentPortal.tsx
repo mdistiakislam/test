@@ -185,7 +185,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   onOpenAdmin();
                 }
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-800 hover:bg-emerald-900 text-white rounded font-bold text-xs shadow-xs ring-2 ring-emerald-500/50 hover:scale-102 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-[var(--theme-primary)] hover:opacity-90 text-white rounded font-bold text-xs shadow-xs ring-2 ring-emerald-500/50 hover:scale-102 transition-all cursor-pointer"
               title="এই পেজের শিক্ষার্থী তথ্য এডিট করুন"
             >
               <span>✏️ পেজ এডিট করুন</span>
@@ -203,7 +203,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       </div>
 
       {/* Hero Banner */}
-      <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white p-5 sm:p-7">
+      <div className="text-white p-5 sm:p-7" style={{ background: 'linear-gradient(to right, var(--theme-dark), var(--theme-primary))' }}>
         <div className="flex items-center space-x-3 mb-2">
           <div className="w-11 h-11 rounded-lg bg-white/10 flex items-center justify-center border border-amber-400">
             <GraduationCap className="w-6 h-6 text-amber-300" />
@@ -388,7 +388,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
             <div className="overflow-x-auto border border-gray-300 rounded-lg shadow-2xs">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-emerald-900 text-white font-semibold">
+                  <tr className="bg-[var(--theme-dark)] text-white font-semibold">
                     <th className="p-2.5 border border-emerald-800">রোল</th>
                     <th className="p-2.5 border border-emerald-800">শিক্ষার্থীর নাম</th>
                     <th className="p-2.5 border border-emerald-800">শ্রেণি ও শিক্ষাবর্ষ</th>
@@ -693,7 +693,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
                 <button
                   type="submit"
-                  className="w-full py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded font-bold text-xs shadow-xs transition-colors mt-2"
+                  className="w-full py-2 bg-[var(--theme-primary)] hover:opacity-90 text-white rounded font-bold text-xs shadow-xs transition-colors mt-2"
                 >
                   ফলাফল দেখুন
                 </button>

@@ -105,7 +105,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="w-full bg-white shadow-xs select-none relative z-30">
       {/* Top Utility Strip with Custom Fields & Contact */}
-      <div className="w-full bg-[#0a2318] text-emerald-200 text-[11px] px-4 py-1.5 border-b border-emerald-900/60 hidden sm:flex items-center justify-between">
+      <div className="w-full bg-[var(--theme-dark)] text-emerald-200 text-[11px] px-4 py-1.5 border-b border-emerald-900/60 hidden sm:flex items-center justify-between">
         <div className="flex items-center gap-4 flex-wrap">
           <span>EIIN: <strong className="text-white font-mono">{settings.eiin}</strong></span>
           <span>কলেজ কোড: <strong className="text-white font-mono">{settings.collegeCode}</strong></span>
@@ -122,7 +122,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenAdmin}
-            className="text-[10px] bg-emerald-800 hover:bg-emerald-700 text-white px-2 py-0.5 rounded font-semibold transition-colors cursor-pointer"
+            className="text-[10px] bg-[var(--theme-primary)] hover:opacity-90 text-white px-2 py-0.5 rounded font-semibold transition-colors cursor-pointer"
           >
             {isAdminLoggedIn ? 'ড্যাশবোর্ড' : 'কলেজ লগইন'}
           </button>
@@ -212,7 +212,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Navigation Bar with Dynamic Submenu Dropdowns */}
-      <nav className="w-full bg-[#1b4332] text-white text-xs sm:text-sm font-medium shadow-md border-b-2 border-amber-400">
+      <nav className="w-full bg-[var(--theme-dark)] text-white text-xs sm:text-sm font-medium shadow-md border-b-2 border-amber-400">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 flex items-center justify-between">
           
           {/* Desktop Nav Items */}
@@ -242,10 +242,10 @@ export const Header: React.FC<HeaderProps> = ({
                       isStudentMenu
                         ? 'bg-amber-400 text-emerald-950 hover:bg-amber-300 font-bold shadow-xs'
                         : isHome
-                        ? 'text-amber-300 hover:bg-emerald-900 font-bold'
+                        ? 'text-amber-300 hover:bg-[var(--theme-primary)] font-bold'
                         : isOpen
-                        ? 'bg-emerald-900 text-amber-200'
-                        : 'text-gray-100 hover:bg-emerald-800 hover:text-white'
+                        ? 'bg-[var(--theme-primary)] text-amber-200'
+                        : 'text-gray-100 hover:bg-[var(--theme-primary)] hover:text-white'
                     }`}
                   >
                     <span>{item.labelBn}</span>
