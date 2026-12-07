@@ -147,6 +147,10 @@ interface AdminDashboardProps {
   adminTabs?: AdminTabItem[];
   sidebarWidgets?: SidebarWidgetSettings;
   initialEditSlug?: string | null;
+  // A synthesized (transient) page opened from the frontend — editable in
+  // the Pages editor and saved as a real page, but never counted in the
+  // Pages list until it is saved.
+  transientPage?: CustomPage | null;
   onRefreshData: () => void;
   onClose: () => void;
   onNavigateToPage?: (slug: string) => void;
@@ -173,6 +177,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   adminTabs = defaultAdminTabs,
   sidebarWidgets = defaultSidebarWidgets,
   initialEditSlug,
+  transientPage,
   onRefreshData,
   onClose,
   onNavigateToPage,
@@ -309,13 +314,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // 'database' tab is not in AdminTabItem, so it keeps its hardcoded label.
   const adminTabLabel = (key: string, fallback: string): string =>
     currentAdminTabs.find(t => t.key === key)?.label || fallback;
+  const toBnDigits = (n: number | string): string =>
+    String(n).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+  // Cards tab label is always built from the live card count, so it can
+  // never go stale (was hardcoded "১৪টি" while there were 15 cards).
+  const cardsTabLabel = (): string => {
+    const raw = adminTabLabel('cards', 'সেবা কার্ড');
+    const base = raw.replace(/^[০-৯0-9]+টি?\s*/, '').trim() || 'সেবা কার্ড';
+    return `${toBnDigits(allFeatureCards.length)}টি ${base}`;
+  };
   const [currentWidgets, setCurrentWidgets] = useState<SidebarWidgetSettings>({ ...sidebarWidgets });
 
   // Pages CMS State
   const [pageSearchTerm, setPageSearchTerm] = useState('');
   const [editingPage, setEditingPage] = useState<CustomPage | null>(() => {
     if (initialEditSlug) {
-      return pages.find(p => p.slug === initialEditSlug) || null;
+      return pages.find(p => p.slug === initialEditSlug)
+        || (transientPage && transientPage.slug === initialEditSlug ? transientPage : null);
     }
     return null;
   });
@@ -1309,7 +1324,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
-              <span>{adminTabLabel('cards', '১৪টি সেবা কার্ড')}</span>
+              <span>{cardsTabLabel()}</span>
             </button>
           )}
 
@@ -4092,12 +4107,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           )}
 
-          {/* ================= TAB 9: 14 FEATURE CARDS ================= */}
+          {/* ================= TAB 9: FEATURE CARDS (count is dynamic) ================= */}
           {activeTab === 'cards' && (
             <div className="space-y-4 text-xs">
               <div className="bg-white p-4 rounded-lg border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-bold text-gray-900 text-sm">হোম পেজের ১৪টি সেবা সেকশন কার্ড ও সাব-আইটেম স্লাগ</h3>
+                  <h3 className="font-bold text-gray-900 text-sm">হোম পেজের {toBnDigits(allFeatureCards.length)}টি সেবা সেকশন কার্ড ও সাব-আইটেম স্লাগ</h3>
                   <p className="text-gray-500 text-xs">এখান থেকে যেকোনো সেকশন কার্ডের নাম, ইউআরএল স্লাগ এবং এর ভেতরের সাব-আইটেমগুলো কাস্টমাইজ করুন।</p>
                 </div>
               </div>
@@ -4236,7 +4251,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               )}
 
-              {/* 14 Cards Grid */}
+              {/* Cards Grid (count is dynamic) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {allFeatureCards.map((card) => (
                   <div key={card.id} className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs hover:shadow-xs transition-shadow flex flex-col justify-between">
@@ -4370,7 +4385,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           { key: 'leadership', label: 'শিক্ষক ও স্টাফ' },
                           { key: 'gallery', label: 'গ্যালারি' },
                           { key: 'notices', label: 'নোটিশ বোর্ড' },
-                          { key: 'cards', label: '১৪ সেবা কার্ড' },
+                          { key: 'cards', label: `${toBnDigits(allFeatureCards.length)} সেবা কার্ড` },
                           { key: 'sidebar', label: 'সাইডবার উইজেট' },
                           { key: 'menu_order', label: 'মেনু ক্রম' },
                           { key: 'settings', label: 'সাধারণ সেটিংস' },

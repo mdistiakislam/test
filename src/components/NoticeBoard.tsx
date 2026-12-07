@@ -45,16 +45,16 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = ({
           <div
             key={notice.id || index}
             onClick={() => onSelectNotice(notice)}
-            className="group flex items-start space-x-2 p-1.5 hover:bg-emerald-50/70 rounded cursor-pointer transition-colors border-b border-dashed border-gray-100 last:border-0"
+            className="group flex items-start space-x-2 p-1.5 hover:bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] rounded cursor-pointer transition-colors border-b border-dashed border-gray-100 last:border-0"
           >
             {/* Green bullet triangle arrow matching screenshot */}
-            <span className="text-emerald-600 mt-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
-              <Play className="w-2.5 h-2.5 fill-emerald-600" />
+            <span className="text-[var(--theme-primary)] mt-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
+              <Play className="w-2.5 h-2.5 fill-[var(--theme-primary)]" />
             </span>
 
             {/* Notice Title */}
             <div className="flex-1">
-              <p className="text-xs md:text-[13px] text-gray-800 group-hover:text-emerald-900 leading-snug font-normal">
+              <p className="text-xs md:text-[13px] text-gray-800 group-hover:text-[var(--theme-dark)] leading-snug font-normal">
                 {notice.title}
               </p>
               <div className="flex items-center gap-2 mt-1 text-[10px] text-gray-500">

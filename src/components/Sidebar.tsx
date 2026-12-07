@@ -94,7 +94,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 1. National Flag Card (Matching Screenshot) */}
       {widgetSettings?.showNationalFlag !== false && (
         <div className="bg-white border border-gray-300 rounded overflow-hidden shadow-2xs">
-          <div className="bg-[#4d7c0f] text-white text-center py-1.5 font-bold text-xs uppercase tracking-wider">
+          <div className="bg-[var(--theme-primary)] text-white text-center py-1.5 font-bold text-xs uppercase tracking-wider">
             National Flag
           </div>
           <div 
@@ -106,7 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="w-40 h-24 bg-[#006a4e] rounded relative flex items-center justify-center shadow-md overflow-hidden border border-gray-300 transform hover:scale-105 transition-transform">
               <div className="w-14 h-14 bg-[#f42a41] rounded-full -ml-3 shadow-inner"></div>
             </div>
-            <span className="text-[11px] text-gray-600 mt-1.5 font-medium hover:text-emerald-800">
+            <span className="text-[11px] text-gray-600 mt-1.5 font-medium hover:text-[var(--theme-primary)]">
               গণপ্রজাতন্ত্রী বাংলাদেশ
             </span>
           </div>
@@ -116,12 +116,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 2. সভাপতি (President) */}
       {widgetSettings?.showPresident !== false && president && (
         <div className="bg-white border border-gray-300 rounded overflow-hidden shadow-2xs">
-          <div className="bg-[#4d7c0f] text-white text-center py-1.5 font-bold text-xs">
+          <div className="bg-[var(--theme-primary)] text-white text-center py-1.5 font-bold text-xs">
             সভাপতি
           </div>
           <div 
             onClick={() => onSelectPerson(president)}
-            className="p-3 flex flex-col items-center text-center cursor-pointer hover:bg-emerald-50/50 transition-colors"
+            className="p-3 flex flex-col items-center text-center cursor-pointer hover:bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] transition-colors"
           >
             <div className="w-28 h-36 bg-gray-100 rounded border border-gray-300 overflow-hidden mb-2 shadow-xs">
               <img
@@ -134,7 +134,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {president.nameBn}
             </h5>
             <p className="text-[11px] text-gray-600 mt-0.5">{president.designation}</p>
-            <span className="text-[10px] text-emerald-700 font-semibold mt-1 hover:underline">
+            <span className="text-[10px] text-[var(--theme-primary)] font-semibold mt-1 hover:underline">
               বাণী ও পরিচিতি দেখুন ►
             </span>
           </div>
@@ -144,12 +144,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 3. অধ্যক্ষ (Principal) */}
       {widgetSettings?.showPrincipal !== false && principal && (
         <div className="bg-white border border-gray-300 rounded overflow-hidden shadow-2xs">
-          <div className="bg-[#4d7c0f] text-white text-center py-1.5 font-bold text-xs">
+          <div className="bg-[var(--theme-primary)] text-white text-center py-1.5 font-bold text-xs">
             অধ্যক্ষ
           </div>
           <div 
             onClick={() => onSelectPerson(principal)}
-            className="p-3 flex flex-col items-center text-center cursor-pointer hover:bg-emerald-50/50 transition-colors"
+            className="p-3 flex flex-col items-center text-center cursor-pointer hover:bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] transition-colors"
           >
             <div className="w-28 h-36 bg-gray-100 rounded border border-gray-300 overflow-hidden mb-2 shadow-xs">
               <img
@@ -162,7 +162,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {principal.nameEn || principal.nameBn}
             </h5>
             <p className="text-[11px] text-gray-600 mt-0.5">{principal.designation}</p>
-            <span className="text-[10px] text-emerald-700 font-semibold mt-1 hover:underline">
+            <span className="text-[10px] text-[var(--theme-primary)] font-semibold mt-1 hover:underline">
               বাণী ও পরিচিতি দেখুন ►
             </span>
           </div>
@@ -172,12 +172,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 4. Consultant of IT */}
       {widgetSettings?.showItConsultant !== false && itConsultant && (
         <div className="bg-white border border-gray-300 rounded overflow-hidden shadow-2xs">
-          <div className="bg-[#4d7c0f] text-white text-center py-1.5 font-bold text-xs uppercase tracking-wider">
+          <div className="bg-[var(--theme-primary)] text-white text-center py-1.5 font-bold text-xs uppercase tracking-wider">
             Consultant of IT
           </div>
           <div 
             onClick={() => onSelectPerson(itConsultant)}
-            className="p-3 flex flex-col items-center text-center cursor-pointer hover:bg-emerald-50/50 transition-colors"
+            className="p-3 flex flex-col items-center text-center cursor-pointer hover:bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] transition-colors"
           >
             <div className="w-28 h-36 bg-gray-100 rounded border border-gray-300 overflow-hidden mb-2 shadow-xs">
               <img
@@ -196,7 +196,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </p>
               {itConsultant.phone && (
                 <p className="text-[11px] text-gray-600 font-medium mt-0.5 flex items-center justify-center gap-1">
-                  <Phone className="w-3 h-3 text-emerald-700" />
+                  <Phone className="w-3 h-3 text-[var(--theme-primary)]" />
                   <span>Mobile: {itConsultant.phone}</span>
                 </p>
               )}
@@ -208,7 +208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 5. Calendar — Bengali, weekends (Fri/Sat) and holidays marked red */}
       {widgetSettings?.showCalendar !== false && (
         <div className="bg-white border border-gray-300 rounded overflow-hidden shadow-2xs">
-          <div className="bg-[#4d7c0f] text-white text-center py-1.5 font-bold text-xs uppercase tracking-wider flex items-center justify-between px-3">
+          <div className="bg-[var(--theme-primary)] text-white text-center py-1.5 font-bold text-xs uppercase tracking-wider flex items-center justify-between px-3">
             <button onClick={prevMonth} className="hover:bg-white/20 p-0.5 rounded" aria-label="আগের মাস">
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
@@ -270,9 +270,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         : isWeekend
                           ? 'bg-red-50 text-red-600 font-bold hover:bg-red-100'
                           : isToday
-                            ? 'bg-emerald-700 text-white font-bold shadow-xs'
+                            ? 'bg-[var(--theme-primary)] text-white font-bold shadow-xs'
                             : 'hover:bg-gray-100 text-gray-800'
-                    } ${isToday && !isHoliday ? 'ring-2 ring-emerald-900/40' : ''}`}
+                    } ${isToday && !isHoliday ? 'ring-2 ring-[var(--theme-dark)]' : ''}`}
                   >
                     {toBn(day)}
                     {isHoliday && (
@@ -312,7 +312,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 6. Important Links (গুরুত্বপূর্ণ লিংকসমূহ) */}
       {widgetSettings?.showLinks !== false && (
         <div className="bg-white border border-gray-300 rounded overflow-hidden shadow-2xs">
-          <div className="bg-[#4d7c0f] text-white text-center py-1.5 font-bold text-xs">
+          <div className="bg-[var(--theme-primary)] text-white text-center py-1.5 font-bold text-xs">
             Important Links
           </div>
           <div className="p-3 space-y-1.5 text-xs">
@@ -322,9 +322,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 href={link.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center space-x-1.5 text-gray-700 hover:text-emerald-800 py-1 hover:translate-x-0.5 transition-all group"
+                className="flex items-center space-x-1.5 text-gray-700 hover:text-[var(--theme-primary)] py-1 hover:translate-x-0.5 transition-all group"
               >
-                <Play className="w-2 h-2 text-emerald-600 fill-emerald-600 shrink-0" />
+                <Play className="w-2 h-2 text-[var(--theme-primary)] fill-[var(--theme-primary)] shrink-0" />
                 <span className="truncate group-hover:underline">{link.title}</span>
               </a>
             ))}
@@ -335,7 +335,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 7. জরুরি হটলাইন (Emergency Hotlines) */}
       {widgetSettings?.showHotlines !== false && (
         <div className="bg-white border border-gray-300 rounded overflow-hidden shadow-2xs">
-          <div className="bg-[#4d7c0f] text-white text-center py-1.5 font-bold text-xs">
+          <div className="bg-[var(--theme-primary)] text-white text-center py-1.5 font-bold text-xs">
             জরুরি হটলাইন
           </div>
           <div className="p-3 space-y-2">
@@ -343,17 +343,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <a
                 key={idx}
                 href={`tel:${hotline.code}`}
-                className="flex items-center justify-between p-1.5 rounded border border-gray-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition-colors group shadow-2xs"
+                className="flex items-center justify-between p-1.5 rounded border border-gray-200 hover:border-[var(--theme-accent)] hover:bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] transition-colors group shadow-2xs"
               >
                 <div className="flex items-center space-x-2">
                   <span className={`px-2 py-0.5 rounded text-white font-bold text-xs ${hotline.color}`}>
                     {hotline.code}
                   </span>
-                  <span className="text-[11px] text-gray-800 font-medium leading-tight group-hover:text-emerald-900">
+                  <span className="text-[11px] text-gray-800 font-medium leading-tight group-hover:text-[var(--theme-dark)]">
                     {hotline.title}
                   </span>
                 </div>
-                <Phone className="w-3.5 h-3.5 text-gray-400 group-hover:text-emerald-600 shrink-0 ml-1" />
+                <Phone className="w-3.5 h-3.5 text-gray-400 group-hover:text-[var(--theme-primary)] shrink-0 ml-1" />
               </a>
             ))}
           </div>
@@ -369,7 +369,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             .map((widget) => (
               <div key={widget.id} className="bg-white border border-gray-300 rounded overflow-hidden shadow-2xs">
                 {widget.title && (
-                  <div className="bg-[#4d7c0f] text-white text-center py-1.5 font-bold text-xs uppercase tracking-wider">
+                  <div className="bg-[var(--theme-primary)] text-white text-center py-1.5 font-bold text-xs uppercase tracking-wider">
                     {widget.title}
                   </div>
                 )}
@@ -419,9 +419,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             href={link.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="flex items-center space-x-1.5 text-gray-700 hover:text-emerald-800 py-1 hover:translate-x-0.5 transition-all group"
+                            className="flex items-center space-x-1.5 text-gray-700 hover:text-[var(--theme-primary)] py-1 hover:translate-x-0.5 transition-all group"
                           >
-                            <Play className="w-2 h-2 text-emerald-600 fill-emerald-600 shrink-0" />
+                            <Play className="w-2 h-2 text-[var(--theme-primary)] fill-[var(--theme-primary)] shrink-0" />
                             <span className="truncate group-hover:underline">{link.label}</span>
                           </a>
                         ))
@@ -432,9 +432,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   )}
 
                   {widget.type === 'notice_box' && (
-                    <div className="bg-amber-50 border border-amber-200 rounded p-2.5 text-amber-900">
+                    <div className="bg-[color-mix(in_srgb,var(--theme-accent)_8%,white)] border border-[color-mix(in_srgb,var(--theme-accent)_20%,white)] rounded p-2.5 text-[color-mix(in_srgb,var(--theme-accent)_70%,black)]">
                       <div className="flex items-start space-x-2">
-                        <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                        <Info className="w-4 h-4 text-[var(--theme-accent)] shrink-0 mt-0.5" />
                         <div className="text-xs leading-relaxed">{widget.content}</div>
                       </div>
                       {widget.linkUrl && (
@@ -442,7 +442,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           href={widget.linkUrl} 
                           target="_blank" 
                           rel="noreferrer"
-                          className="mt-2 inline-flex items-center text-[11px] text-amber-800 font-bold hover:underline"
+                          className="mt-2 inline-flex items-center text-[11px] text-[color-mix(in_srgb,var(--theme-accent)_70%,black)] font-bold hover:underline"
                         >
                           বিস্তারিত দেখুন <ExternalLink className="w-2.5 h-2.5 ml-1" />
                         </a>
@@ -467,7 +467,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="space-y-3">
           {activeBanners.map((banner) => (
             <div key={banner.id} className="bg-white border border-gray-300 rounded overflow-hidden shadow-2xs">
-              <div className="bg-[#4d7c0f] text-white text-center py-1 font-bold text-[11px]">
+              <div className="bg-[var(--theme-primary)] text-white text-center py-1 font-bold text-[11px]">
                 {banner.title}
               </div>
               <a
@@ -476,8 +476,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 rel="noreferrer"
                 className="block p-2 hover:opacity-95 transition-opacity"
               >
-                <div className={`${banner.bgColor || 'bg-emerald-50'} border border-gray-200 rounded p-2 text-center text-xs`}>
-                  <p className={`font-bold ${banner.textColor || 'text-emerald-900'}`}>{banner.subtitle}</p>
+                <div className={`${banner.bgColor || 'bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)]'} border border-gray-200 rounded p-2 text-center text-xs`}>
+                  <p className={`font-bold ${banner.textColor || 'text-[var(--theme-dark)]'}`}>{banner.subtitle}</p>
                   <p className="text-[10px] text-gray-600 mt-1">{banner.description}</p>
                 </div>
               </a>

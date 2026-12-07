@@ -44,7 +44,7 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
         <div className="flex items-center space-x-2 text-gray-600">
           <button
             onClick={onBack}
-            className="inline-flex items-center space-x-1 text-emerald-800 hover:text-emerald-950 font-semibold"
+            className="inline-flex items-center space-x-1 text-[var(--theme-primary)] hover:text-[var(--theme-dark)] font-semibold"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>হোম</span>
@@ -60,10 +60,10 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
           {isActuallyLoggedIn && onEditPage && (
             <button
               onClick={() => onEditPage(page)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--theme-primary)] hover:opacity-90 text-white rounded font-bold text-xs transition-all shadow-xs ring-2 ring-emerald-500/50 hover:scale-102"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--theme-primary)] hover:opacity-90 text-white rounded font-bold text-xs transition-all shadow-xs ring-2 ring-[var(--theme-primary)] hover:scale-102"
               title="লগইন অবস্থায় এই পেজটি সরাসরি এডিট করুন"
             >
-              <Edit className="w-3.5 h-3.5 text-amber-300" />
+              <Edit className="w-3.5 h-3.5 text-[var(--theme-accent)]" />
               <span>পেজ এডিট করুন</span>
             </button>
           )}
@@ -81,7 +81,7 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
       {/* Featured Header & Banner */}
       <div className="p-4 sm:p-6 pb-2">
         <div className="flex items-center gap-2 mb-2">
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 flex items-center gap-1">
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[color-mix(in_srgb,var(--theme-primary)_12%,white)] text-[var(--theme-primary)] flex items-center gap-1">
             <Folder className="w-3 h-3" />
             {page.category}
           </span>
@@ -133,8 +133,8 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
         {page.table && page.table.headers && page.table.headers.length > 0 && (
           <div className="my-6 space-y-2">
             {page.table.caption && (
-              <div className="flex items-center space-x-2 text-emerald-900 font-bold text-sm sm:text-base">
-                <TableIcon className="w-4 h-4 text-emerald-700" />
+              <div className="flex items-center space-x-2 text-[var(--theme-dark)] font-bold text-sm sm:text-base">
+                <TableIcon className="w-4 h-4 text-[var(--theme-primary)]" />
                 <span>{page.table.caption}</span>
               </div>
             )}
@@ -144,7 +144,7 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
                 <thead>
                   <tr className="bg-[var(--theme-dark)] text-white font-semibold">
                     {page.table.headers.map((h, idx) => (
-                      <th key={idx} className="p-2.5 sm:p-3 border border-emerald-800 tracking-wider">
+                      <th key={idx} className="p-2.5 sm:p-3 border border-[var(--theme-primary)] tracking-wider">
                         {h}
                       </th>
                     ))}
@@ -176,21 +176,21 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
         {page.documents && page.documents.length > 0 && (
           <div className="mt-8 pt-4 border-t border-gray-200">
             <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center space-x-2">
-              <FileText className="w-4 h-4 text-emerald-700" />
+              <FileText className="w-4 h-4 text-[var(--theme-primary)]" />
               <span>সংযুক্ত নথিপত্র ও গুগল ড্রাইভ নির্দেশিকা (PDF / Docs)</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {page.documents.map((doc, idx) => (
                 <div 
                   key={idx}
-                  className="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-gray-50 hover:bg-emerald-50/60 hover:border-emerald-300 transition-all group"
+                  className="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-gray-50 hover:bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] hover:border-[var(--theme-accent)] transition-all group"
                 >
                   <div className="flex items-center space-x-2.5 overflow-hidden pr-2">
-                    <span className="p-2 bg-emerald-100 text-emerald-800 rounded group-hover:bg-emerald-800 group-hover:text-white transition-colors shrink-0">
+                    <span className="p-2 bg-[color-mix(in_srgb,var(--theme-primary)_12%,white)] text-[var(--theme-primary)] rounded group-hover:bg-[var(--theme-primary)] group-hover:text-white transition-colors shrink-0">
                       <FileText className="w-4 h-4" />
                     </span>
                     <div className="truncate">
-                      <p className="text-xs font-semibold text-gray-800 truncate group-hover:text-emerald-950">
+                      <p className="text-xs font-semibold text-gray-800 truncate group-hover:text-[var(--theme-dark)]">
                         {doc.title}
                       </p>
                       <p className="text-[10px] text-gray-500">
@@ -203,7 +203,7 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
                     href={doc.fileUrl || '#'}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-semibold shrink-0 shadow-2xs"
+                    className="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary)] text-white rounded text-xs font-semibold shrink-0 shadow-2xs"
                     title="গুগল ড্রাইভ ফাইলে দেখুন"
                   >
                     <Download className="w-3.5 h-3.5" />
@@ -220,7 +220,7 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({
       <div className="bg-gray-50 border-t border-gray-200 px-4 py-3 flex items-center justify-between text-xs text-gray-500">
         <button
           onClick={onBack}
-          className="inline-flex items-center space-x-1 text-emerald-800 hover:text-emerald-950 font-semibold"
+          className="inline-flex items-center space-x-1 text-[var(--theme-primary)] hover:text-[var(--theme-dark)] font-semibold"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>হোম পেজে ফিরে যান</span>

@@ -62,10 +62,10 @@ export const MarqueeNews: React.FC<MarqueeNewsProps> = ({
           <div 
             key={currentNoticeIndex}
             onClick={() => onSelectNotice && onSelectNotice(currentNotice as NoticeItem)}
-            className="flex items-center space-x-2.5 text-xs md:text-[13px] text-gray-800 hover:text-emerald-900 cursor-pointer transition-all duration-300 transform translate-y-0 w-full group truncate"
+            className="flex items-center space-x-2.5 text-xs md:text-[13px] text-gray-800 hover:text-[var(--theme-dark)] cursor-pointer transition-all duration-300 transform translate-y-0 w-full group truncate"
           >
-            <span className="text-emerald-700 shrink-0">
-              <Play className="w-2.5 h-2.5 fill-emerald-700" />
+            <span className="text-[var(--theme-primary)] shrink-0">
+              <Play className="w-2.5 h-2.5 fill-[var(--theme-primary)]" />
             </span>
 
             {/* Title */}
@@ -117,15 +117,15 @@ export const MarqueeNews: React.FC<MarqueeNewsProps> = ({
       {/* 2. Main College Building Campus Banner */}
       <div className="relative w-full rounded border border-gray-300 overflow-hidden bg-white shadow-sm">
         {/* Top Header Text Overlay */}
-        <div className="w-full bg-gradient-to-r from-amber-50 via-white to-amber-50 border-b border-gray-200 py-2 px-4 flex items-center justify-center space-x-3 text-center">
-          <div className="w-9 h-9 rounded-full bg-emerald-800 text-amber-300 border border-amber-500 flex items-center justify-center text-xs font-bold shadow-xs">
+        <div className="w-full bg-gradient-to-r from-[color-mix(in_srgb,var(--theme-accent)_8%,white)] via-white to-[color-mix(in_srgb,var(--theme-accent)_8%,white)] border-b border-gray-200 py-2 px-4 flex items-center justify-center space-x-3 text-center">
+          <div className="w-9 h-9 rounded-full bg-[var(--theme-primary)] text-[var(--theme-accent)] border border-[var(--theme-accent)] flex items-center justify-center text-xs font-bold shadow-xs">
             RCC
           </div>
           <div>
             <h2 className="text-base md:text-xl font-bold text-[#a61c1c] font-serif leading-tight">
               {settings.collegeNameBn}
             </h2>
-            <p className="text-xs md:text-sm font-semibold text-emerald-900 tracking-wide">
+            <p className="text-xs md:text-sm font-semibold text-[var(--theme-dark)] tracking-wide">
               {settings.collegeNameEn}
             </p>
           </div>
@@ -145,8 +145,8 @@ export const MarqueeNews: React.FC<MarqueeNewsProps> = ({
       </div>
 
       {/* 3. Awareness Marquee Bar */}
-      <div className="w-full bg-emerald-50 border-y border-emerald-200 py-1.5 px-3 overflow-hidden text-xs md:text-sm text-emerald-950 font-medium flex items-center shadow-2xs">
-        <ShieldAlert className="w-4 h-4 text-emerald-700 mr-2 shrink-0 animate-bounce" />
+      <div className="w-full bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] border-y border-[color-mix(in_srgb,var(--theme-primary)_25%,white)] py-1.5 px-3 overflow-hidden text-xs md:text-sm text-[var(--theme-dark)] font-medium flex items-center shadow-2xs">
+        <ShieldAlert className="w-4 h-4 text-[var(--theme-primary)] mr-2 shrink-0 animate-bounce" />
         <div className="flex-1 overflow-hidden relative">
           <div className="animate-marquee whitespace-nowrap">
             {settings.marqueeText}

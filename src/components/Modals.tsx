@@ -25,13 +25,13 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose }) => 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in">
       <div className="bg-white rounded-lg shadow-2xl max-w-xl w-full overflow-hidden border border-gray-300">
-        <div className="flex items-center justify-between p-4 border-b bg-emerald-50">
+        <div className="flex items-center justify-between p-4 border-b bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)]">
           <div className="flex items-center space-x-2">
-            <span className="p-1.5 bg-emerald-100 rounded text-emerald-800">
+            <span className="p-1.5 bg-[color-mix(in_srgb,var(--theme-primary)_12%,white)] rounded text-[var(--theme-primary)]">
               <FileText className="w-5 h-5" />
             </span>
             <div>
-              <span className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider">
+              <span className="text-[11px] font-semibold text-[var(--theme-primary)] uppercase tracking-wider">
                 {notice.category || "সাধারণ নোটিশ"}
               </span>
               <h3 className="text-sm md:text-base font-bold text-gray-900 leading-tight">
@@ -48,13 +48,13 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose }) => 
         </div>
 
         <div className="p-5 space-y-4">
-          <h2 className="text-base md:text-lg font-bold text-emerald-950 leading-snug">
+          <h2 className="text-base md:text-lg font-bold text-[var(--theme-dark)] leading-snug">
             {notice.title}
           </h2>
 
           <div className="flex items-center space-x-4 text-xs text-gray-500 pb-3 border-b border-gray-100">
             <span className="flex items-center gap-1.5 font-medium">
-              <Calendar className="w-3.5 h-3.5 text-emerald-600" />
+              <Calendar className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
               প্রকাশের তারিখ: {notice.publishDate}
             </span>
             <span>•</span>
@@ -77,7 +77,7 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ notice, onClose }) => 
                 a.click();
                 URL.revokeObjectURL(url);
               }}
-              className="inline-flex items-center space-x-2 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center space-x-2 px-4 py-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary)] text-white rounded text-xs font-semibold shadow-xs transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>পিডিএফ / নোটিশ কপি ডাউনলোড</span>
@@ -126,9 +126,9 @@ export const AllNoticesModal: React.FC<AllNoticesModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in">
       <div className="bg-white rounded-lg shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-gray-300">
-        <div className="p-4 border-b bg-emerald-900 text-white flex items-center justify-between">
+        <div className="p-4 border-b bg-[var(--theme-dark)] text-white flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <BookOpen className="w-5 h-5 text-amber-300" />
+            <BookOpen className="w-5 h-5 text-[var(--theme-accent)]" />
             <h3 className="text-base font-bold">
               রাজশাহী কোর্ট কলেজ - নোটিশ বোর্ড আর্কাইভ
             </h3>
@@ -147,13 +147,13 @@ export const AllNoticesModal: React.FC<AllNoticesModalProps> = ({
               placeholder="নোটিশ খুঁজুন (শিরোনাম বা বিষয় দিয়ে)..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-600"
+              className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-[var(--theme-primary)]"
             />
           </div>
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="text-xs bg-white border border-gray-300 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+            className="text-xs bg-white border border-gray-300 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--theme-primary)]"
           >
             <option value="all">সকল বিভাগ / ক্যাটাগরি</option>
             {categories.filter(c => c !== 'all').map((c, i) => (
@@ -171,23 +171,23 @@ export const AllNoticesModal: React.FC<AllNoticesModalProps> = ({
                 onClose();
                 onSelectNotice(n);
               }}
-              className="p-3 hover:bg-emerald-50 rounded cursor-pointer transition-colors group"
+              className="p-3 hover:bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] rounded cursor-pointer transition-colors group"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 font-medium">
+                    <span className="px-2 py-0.5 rounded text-[10px] bg-[color-mix(in_srgb,var(--theme-primary)_12%,white)] text-[var(--theme-primary)] font-medium">
                       {n.category || "নোটিশ"}
                     </span>
                     <span className="text-[11px] text-gray-500">
                       তারিখ: {n.publishDate}
                     </span>
                   </div>
-                  <h4 className="text-xs md:text-sm font-semibold text-gray-900 group-hover:text-emerald-900 leading-snug">
+                  <h4 className="text-xs md:text-sm font-semibold text-gray-900 group-hover:text-[var(--theme-dark)] leading-snug">
                     {n.title}
                   </h4>
                 </div>
-                <button className="shrink-0 p-1.5 text-gray-400 group-hover:text-emerald-700">
+                <button className="shrink-0 p-1.5 text-gray-400 group-hover:text-[var(--theme-primary)]">
                   <Download className="w-4 h-4" />
                 </button>
               </div>
@@ -226,9 +226,9 @@ export const LeadershipModal: React.FC<LeadershipModalProps> = ({ person, onClos
   return (
     <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in">
       <div className="bg-white rounded-lg shadow-2xl max-w-lg w-full overflow-hidden border border-gray-300">
-        <div className="p-4 border-b bg-emerald-900 text-white flex items-center justify-between">
+        <div className="p-4 border-b bg-[var(--theme-dark)] text-white flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <User className="w-5 h-5 text-amber-300" />
+            <User className="w-5 h-5 text-[var(--theme-accent)]" />
             <h3 className="text-sm md:text-base font-bold">
               {person.designation} এর পরিচিতি ও বাণী
             </h3>
@@ -240,7 +240,7 @@ export const LeadershipModal: React.FC<LeadershipModalProps> = ({ person, onClos
 
         <div className="p-5 space-y-4">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-            <div className="w-28 h-36 rounded-md overflow-hidden border-2 border-emerald-700 shrink-0 shadow-sm">
+            <div className="w-28 h-36 rounded-md overflow-hidden border-2 border-[var(--theme-primary)] shrink-0 shadow-sm">
               <img
                 src={person.photoUrl}
                 alt={person.nameBn}
@@ -249,17 +249,17 @@ export const LeadershipModal: React.FC<LeadershipModalProps> = ({ person, onClos
             </div>
             <div className="space-y-1 text-center sm:text-left">
               <h2 className="text-base font-bold text-gray-900">{person.nameBn}</h2>
-              <p className="text-xs text-emerald-800 font-semibold">{person.nameEn}</p>
+              <p className="text-xs text-[var(--theme-primary)] font-semibold">{person.nameEn}</p>
               <p className="text-xs text-gray-600">{person.designation}</p>
               {person.phone && (
                 <p className="text-xs text-gray-600 flex items-center justify-center sm:justify-start gap-1.5 mt-2">
-                  <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                  <Phone className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
                   <span>মোবাইল: {person.phone}</span>
                 </p>
               )}
               {person.email && (
                 <p className="text-xs text-gray-600 flex items-center justify-center sm:justify-start gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-emerald-600" />
+                  <Mail className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
                   <span>ইমেইল: {person.email}</span>
                 </p>
               )}
@@ -270,7 +270,7 @@ export const LeadershipModal: React.FC<LeadershipModalProps> = ({ person, onClos
             <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider mb-1.5">
               বাণী / বার্তা
             </h4>
-            <div className="bg-emerald-50/50 p-3.5 rounded border border-emerald-100 text-xs md:text-sm text-gray-700 leading-relaxed italic">
+            <div className="bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] p-3.5 rounded border border-[color-mix(in_srgb,var(--theme-primary)_12%,white)] text-xs md:text-sm text-gray-700 leading-relaxed italic">
               "{person.message || "রাজশাহী কোর্ট কলেজের শিক্ষা ও প্রশাসনিক পরিবেশকে সুসংহত রাখতে আমরা নিরলসভাবে কাজ করে যাচ্ছি।"}"
             </div>
           </div>
@@ -301,9 +301,9 @@ export const FeatureItemModal: React.FC<FeatureItemModalProps> = ({ cardTitle, i
   return (
     <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in">
       <div className="bg-white rounded-lg shadow-2xl max-w-md w-full overflow-hidden border border-gray-300">
-        <div className="p-4 border-b bg-emerald-800 text-white flex items-center justify-between">
+        <div className="p-4 border-b bg-[var(--theme-primary)] text-white flex items-center justify-between">
           <div>
-            <span className="text-[10px] text-emerald-200 uppercase tracking-wider">{cardTitle}</span>
+            <span className="text-[10px] text-white/70 uppercase tracking-wider">{cardTitle}</span>
             <h3 className="text-sm md:text-base font-bold leading-tight">{item.label}</h3>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-white/20 rounded-full text-white">
@@ -313,7 +313,7 @@ export const FeatureItemModal: React.FC<FeatureItemModalProps> = ({ cardTitle, i
 
         <div className="p-5 space-y-4">
           <div className="p-3 bg-gray-50 rounded border border-gray-200 text-xs text-gray-700 space-y-2">
-            <p className="font-semibold text-emerald-900">
+            <p className="font-semibold text-[var(--theme-dark)]">
               সেবা ও বিভাগ: {cardTitle} → {item.label}
             </p>
             <p>
@@ -323,12 +323,12 @@ export const FeatureItemModal: React.FC<FeatureItemModalProps> = ({ cardTitle, i
           </div>
 
           <div className="space-y-2 text-xs">
-            <div className="flex items-center space-x-2 text-emerald-800 font-medium">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <div className="flex items-center space-x-2 text-[var(--theme-primary)] font-medium">
+              <CheckCircle2 className="w-4 h-4 text-[var(--theme-primary)]" />
               <span>অনলাইন আবেদন ও যাচাই ব্যবস্থা সক্রিয়</span>
             </div>
-            <div className="flex items-center space-x-2 text-emerald-800 font-medium">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <div className="flex items-center space-x-2 text-[var(--theme-primary)] font-medium">
+              <CheckCircle2 className="w-4 h-4 text-[var(--theme-primary)]" />
               <span>ডিজিটাল সেবা প্রাপ্তির জন্য কলেজ অফিসে যোগাযোগ করুন</span>
             </div>
           </div>
@@ -344,7 +344,7 @@ export const FeatureItemModal: React.FC<FeatureItemModalProps> = ({ cardTitle, i
                 a.click();
                 URL.revokeObjectURL(url);
               }}
-              className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary)] text-white rounded text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>ফরম / তথ্য ডাউনলোড</span>
@@ -392,7 +392,7 @@ export const NationalFlagModal: React.FC<NationalFlagModalProps> = ({ isOpen, on
             বাংলাদেশের জাতীয় পতাকা সবুজ আয়তক্ষেত্রের মধ্যে লাল বৃত্তের সমন্বয়ে গঠিত। সবুজ রঙ বাংলাদেশের সবুজ শ্যামল প্রকৃতি ও তারুণ্যের প্রতীক এবং লাল বৃত্তটি উদীয়মান সূর্য ও স্বাধীনতা যুদ্ধে আত্মোৎসর্গকারী বীর শহীদদের রক্তের প্রতীক।
           </p>
 
-          <div className="bg-emerald-50 p-3 rounded border border-emerald-200 space-y-1 text-xs">
+          <div className="bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] p-3 rounded border border-[color-mix(in_srgb,var(--theme-primary)_25%,white)] space-y-1 text-xs">
             <p><strong>অনুপাত:</strong> ১০:৬ (দৈর্ঘ্য ও প্রস্থ)</p>
             <p><strong>নকশাকার:</strong> শিব নারায়ণ দাশ ও কামরুল হাসান</p>
             <p><strong>গৃহীত:</strong> ১৭ জানুয়ারি ১৯৭২</p>

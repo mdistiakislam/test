@@ -105,20 +105,20 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="w-full bg-white shadow-xs select-none relative z-30">
       {/* Top Utility Strip with Custom Fields & Contact */}
-      <div className="w-full bg-[var(--theme-dark)] text-emerald-200 text-[11px] px-4 py-1.5 border-b border-emerald-900/60 hidden sm:flex items-center justify-between">
+      <div className="w-full bg-[var(--theme-dark)] text-white/70 text-[11px] px-4 py-1.5 border-b border-[var(--theme-dark)] hidden sm:flex items-center justify-between">
         <div className="flex items-center gap-4 flex-wrap">
           <span>EIIN: <strong className="text-white font-mono">{settings.eiin}</strong></span>
           <span>কলেজ কোড: <strong className="text-white font-mono">{settings.collegeCode}</strong></span>
           {settings.customFields
             ?.filter(f => f.displayLocation === 'header' || f.displayLocation === 'both')
             .map(f => (
-              <span key={f.id} className="border-l border-emerald-800 pl-3">
-                {f.title}: <strong className="text-amber-300">{f.value}</strong>
+              <span key={f.id} className="border-l border-[var(--theme-primary)] pl-3">
+                {f.title}: <strong className="text-[var(--theme-accent)]">{f.value}</strong>
               </span>
             ))}
         </div>
         <div className="flex items-center gap-3">
-          <span>হটলাইন: <strong className="text-amber-300 font-mono">{settings.phone.split(',')[0]}</strong></span>
+          <span>হটলাইন: <strong className="text-[var(--theme-accent)] font-mono">{settings.phone.split(',')[0]}</strong></span>
           <button
             type="button"
             onClick={onOpenAdmin}
@@ -130,7 +130,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Top Slider Hero Banner (Auto-rotates every 5 seconds) */}
-      <div className="relative w-full h-[220px] sm:h-[260px] md:h-[300px] overflow-hidden bg-emerald-950">
+      <div className="relative w-full h-[220px] sm:h-[260px] md:h-[300px] overflow-hidden bg-[var(--theme-dark)]">
         {activeSlides.map((slide, idx) => (
           <div
             key={slide.id || idx}
@@ -149,14 +149,14 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Central Institutional Branding & Floating Title */}
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 z-20">
               {/* College Logo / Monogram */}
-              <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-22 md:h-22 rounded-full p-1 bg-white/95 shadow-xl border-2 border-amber-400 mb-2 flex items-center justify-center transform hover:scale-105 transition-transform overflow-hidden">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-22 md:h-22 rounded-full p-1 bg-white/95 shadow-xl border-2 border-[var(--theme-accent)] mb-2 flex items-center justify-center transform hover:scale-105 transition-transform overflow-hidden">
                 {settings.logoUrl ? (
                   <img src={settings.logoUrl} alt={settings.collegeNameBn} className="w-full h-full object-contain rounded-full" />
                 ) : (
-                  <div className="w-full h-full rounded-full border border-emerald-800 flex flex-col items-center justify-center text-emerald-900 p-1">
+                  <div className="w-full h-full rounded-full border border-[var(--theme-primary)] flex flex-col items-center justify-center text-[var(--theme-dark)] p-1">
                     <span className="text-[10px] sm:text-xs font-bold leading-none">RCC</span>
                     <span className="text-[7px] text-gray-500 font-serif leading-none mt-0.5">ESTD 1984</span>
-                    <span className="text-[8px] sm:text-[9px] font-bold text-amber-700 leading-none mt-0.5">রাজশাহী</span>
+                    <span className="text-[8px] sm:text-[9px] font-bold text-[var(--theme-accent)] leading-none mt-0.5">রাজশাহী</span>
                   </div>
                 )}
               </div>
@@ -167,13 +167,13 @@ export const Header: React.FC<HeaderProps> = ({
               </h1>
 
               {/* English Subtitle */}
-              <h2 className="text-xs sm:text-sm md:text-base font-medium text-emerald-200 mt-0.5 drop-shadow tracking-wider">
+              <h2 className="text-xs sm:text-sm md:text-base font-medium text-white/70 mt-0.5 drop-shadow tracking-wider">
                 {settings.collegeNameEn}
               </h2>
 
               {/* Current Slide Label Tag */}
-              <div className="mt-2.5 inline-flex items-center space-x-2 bg-emerald-900/90 backdrop-blur-xs border border-emerald-500/50 px-3.5 py-0.5 rounded-full text-xs text-amber-300 font-semibold shadow-md">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              <div className="mt-2.5 inline-flex items-center space-x-2 bg-[var(--theme-dark)] backdrop-blur-xs border border-[var(--theme-primary)] px-3.5 py-0.5 rounded-full text-xs text-[var(--theme-accent)] font-semibold shadow-md">
+                <span className="w-2 h-2 rounded-full bg-[var(--theme-accent)] animate-pulse"></span>
                 <span className="truncate max-w-xs">{slide.title}</span>
               </div>
             </div>
@@ -187,7 +187,7 @@ export const Header: React.FC<HeaderProps> = ({
               key={dotIdx}
               onClick={() => setActiveSlide(dotIdx)}
               className={`w-2 h-2 rounded-full transition-all ${
-                dotIdx === activeSlide ? 'w-6 bg-amber-400' : 'bg-white/50 hover:bg-white'
+                dotIdx === activeSlide ? 'w-6 bg-[var(--theme-accent)]' : 'bg-white/50 hover:bg-white'
               }`}
               aria-label={`Slide ${dotIdx + 1}`}
             />
@@ -212,7 +212,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Navigation Bar with Dynamic Submenu Dropdowns */}
-      <nav className="w-full bg-[var(--theme-dark)] text-white text-xs sm:text-sm font-medium shadow-md border-b-2 border-amber-400">
+      <nav className="w-full bg-[var(--theme-dark)] text-white text-xs sm:text-sm font-medium shadow-md border-b-2 border-[var(--theme-accent)]">
         <div className="max-w-7xl mx-auto px-2 sm:px-4 flex items-center justify-between">
           
           {/* Desktop Nav Items */}
@@ -240,11 +240,11 @@ export const Header: React.FC<HeaderProps> = ({
                     }}
                     className={`px-3 py-2.5 transition-all whitespace-nowrap text-xs md:text-sm flex items-center gap-1 font-semibold rounded-t ${
                       isStudentMenu
-                        ? 'bg-amber-400 text-emerald-950 hover:bg-amber-300 font-bold shadow-xs'
+                        ? 'bg-[var(--theme-accent)] text-[var(--theme-dark)] hover:bg-[var(--theme-accent)] font-bold shadow-xs'
                         : isHome
-                        ? 'text-amber-300 hover:bg-[var(--theme-primary)] font-bold'
+                        ? 'text-[var(--theme-accent)] hover:bg-[var(--theme-primary)] font-bold'
                         : isOpen
-                        ? 'bg-[var(--theme-primary)] text-amber-200'
+                        ? 'bg-[var(--theme-primary)] text-[var(--theme-accent)]'
                         : 'text-gray-100 hover:bg-[var(--theme-primary)] hover:text-white'
                     }`}
                   >
@@ -257,7 +257,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {/* Dropdown Popover Menu */}
                   {hasSub && isOpen && (
                     <div 
-                      className="absolute left-0 top-full w-64 bg-white rounded-b-lg shadow-2xl border-t-2 border-amber-400 border-x border-b border-gray-200 py-1.5 z-50 text-gray-800 animate-in fade-in slide-in-from-top-1 duration-150"
+                      className="absolute left-0 top-full w-64 bg-white rounded-b-lg shadow-2xl border-t-2 border-[var(--theme-accent)] border-x border-b border-gray-200 py-1.5 z-50 text-gray-800 animate-in fade-in slide-in-from-top-1 duration-150"
                       onMouseEnter={() => handleMouseEnter(item.id)}
                       onMouseLeave={handleMouseLeave}
                     >
@@ -265,12 +265,12 @@ export const Header: React.FC<HeaderProps> = ({
                         <button
                           key={sub.id || sIdx}
                           onClick={() => handleSubItemClick(sub.slug)}
-                          className="w-full text-left px-3.5 py-2 text-xs hover:bg-emerald-50 hover:text-emerald-900 transition-colors flex items-center justify-between group/sub border-b border-gray-50 last:border-none"
+                          className="w-full text-left px-3.5 py-2 text-xs hover:bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] hover:text-[var(--theme-dark)] transition-colors flex items-center justify-between group/sub border-b border-gray-50 last:border-none"
                         >
-                          <span className="font-semibold text-gray-800 group-hover/sub:text-emerald-900">
+                          <span className="font-semibold text-gray-800 group-hover/sub:text-[var(--theme-dark)]">
                             {sub.labelBn}
                           </span>
-                          <span className="text-[10px] text-emerald-700 opacity-0 group-hover/sub:opacity-100 transition-opacity">
+                          <span className="text-[10px] text-[var(--theme-primary)] opacity-0 group-hover/sub:opacity-100 transition-opacity">
                             দেখুন &rarr;
                           </span>
                         </button>
@@ -286,20 +286,20 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center space-x-2 py-1.5 ml-auto">
             <button
               onClick={onOpenAdmin}
-              className="flex items-center space-x-1.5 px-3.5 py-1.5 bg-linear-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-emerald-950 rounded-md text-xs font-bold shadow-xs transition-all hover:shadow cursor-pointer"
+              className="flex items-center space-x-1.5 px-3.5 py-1.5 bg-linear-to-r from-[var(--theme-accent)] to-[var(--theme-accent)] hover:from-[var(--theme-accent)] hover:to-[var(--theme-accent)] text-[var(--theme-dark)] rounded-md text-xs font-bold shadow-xs transition-all hover:shadow cursor-pointer"
               title="কলেজ লগইন ও প্রশাসনিক কন্ট্রোল প্যানেল"
             >
               <Lock className="w-3.5 h-3.5" />
               <span>কলেজ লগইন</span>
               {isAdminLoggedIn && (
-                <span className="w-2 h-2 rounded-full bg-emerald-700 ring-2 ring-white animate-pulse" title="লগইন সক্রিয়"></span>
+                <span className="w-2 h-2 rounded-full bg-[var(--theme-primary)] ring-2 ring-white animate-pulse" title="লগইন সক্রিয়"></span>
               )}
             </button>
 
             {/* Mobile Menu Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-1.5 text-white hover:bg-emerald-800 rounded-md"
+              className="lg:hidden p-1.5 text-white hover:bg-[var(--theme-primary)] rounded-md"
               aria-label="Toggle Navigation"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -309,13 +309,13 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Mobile Dropdown Menu with Accordion Submenus */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-emerald-800 bg-[#163829] py-2 px-3 space-y-1 text-xs">
+          <div className="lg:hidden border-t border-[var(--theme-primary)] bg-[var(--theme-dark)] py-2 px-3 space-y-1 text-xs">
             {activeNavItems.map((item) => {
               const hasSub = Boolean(item.subItems && item.subItems.length > 0);
               const isExpanded = mobileExpandedId === item.id;
 
               return (
-                <div key={item.id} className="border-b border-emerald-800/60 pb-1">
+                <div key={item.id} className="border-b border-[var(--theme-primary)] pb-1">
                   <div className="flex items-center justify-between">
                     <button
                       onClick={() => {
@@ -326,7 +326,7 @@ export const Header: React.FC<HeaderProps> = ({
                           setMobileMenuOpen(false);
                         }
                       }}
-                      className="w-full text-left py-2 px-2 hover:bg-emerald-800 rounded text-amber-200 font-bold flex items-center justify-between"
+                      className="w-full text-left py-2 px-2 hover:bg-[var(--theme-primary)] rounded text-[var(--theme-accent)] font-bold flex items-center justify-between"
                     >
                       <span>{item.labelBn}</span>
                       {hasSub && (
@@ -337,12 +337,12 @@ export const Header: React.FC<HeaderProps> = ({
 
                   {/* Sub-items list on mobile */}
                   {hasSub && isExpanded && (
-                    <div className="pl-4 py-1 space-y-1 bg-emerald-950/40 rounded-md mt-1">
+                    <div className="pl-4 py-1 space-y-1 bg-[var(--theme-dark)] rounded-md mt-1">
                       {item.subItems!.filter(s => s.isVisible !== false).map((sub) => (
                         <button
                           key={sub.id}
                           onClick={() => handleSubItemClick(sub.slug)}
-                          className="w-full text-left py-1.5 px-2 text-[11px] text-gray-200 hover:text-amber-300 hover:bg-emerald-900/60 rounded block"
+                          className="w-full text-left py-1.5 px-2 text-[11px] text-gray-200 hover:text-[var(--theme-accent)] hover:bg-[var(--theme-dark)] rounded block"
                         >
                           • {sub.labelBn}
                         </button>

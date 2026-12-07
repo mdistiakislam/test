@@ -35,7 +35,7 @@ export const GalleryPortal: React.FC<GalleryPortalProps> = ({ photos, videos, on
       <div className="bg-gray-50 border-b border-gray-200 px-4 py-3 flex items-center justify-between text-xs">
         <button
           onClick={onBack}
-          className="inline-flex items-center space-x-1 text-emerald-800 hover:text-emerald-950 font-semibold"
+          className="inline-flex items-center space-x-1 text-[var(--theme-primary)] hover:text-[var(--theme-dark)] font-semibold"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>মূল পাতায় ফিরে যান</span>
@@ -47,14 +47,14 @@ export const GalleryPortal: React.FC<GalleryPortalProps> = ({ photos, videos, on
       </div>
 
       {/* Hero Banner */}
-      <div className="bg-gradient-to-r from-emerald-900 to-teal-900 text-white p-6 sm:p-8">
+      <div className="bg-gradient-to-r from-[var(--theme-dark)] to-[var(--theme-dark)] text-white p-6 sm:p-8">
         <div className="flex items-center space-x-3 mb-2">
-          <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center border border-amber-400">
-            <ImageIcon className="w-6 h-6 text-amber-300" />
+          <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center border border-[var(--theme-accent)]">
+            <ImageIcon className="w-6 h-6 text-[var(--theme-accent)]" />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold font-serif">ছবি ও ভিডিও গ্যালারি</h1>
-            <p className="text-xs sm:text-sm text-emerald-200">
+            <p className="text-xs sm:text-sm text-white/70">
               রাজশাহী কোর্ট কলেজের ক্যাম্পাস, ল্যাব, লাইব্রেরি ও নানা স্মরণীয় মুহূর্ত
             </p>
           </div>
@@ -66,7 +66,7 @@ export const GalleryPortal: React.FC<GalleryPortalProps> = ({ photos, videos, on
             onClick={() => setActiveTab('photos')}
             className={`px-4 py-2 rounded-md font-bold text-xs transition-colors flex items-center gap-1.5 ${
               activeTab === 'photos'
-                ? 'bg-amber-400 text-emerald-950 shadow-sm'
+                ? 'bg-[var(--theme-accent)] text-[var(--theme-dark)] shadow-sm'
                 : 'bg-white/15 hover:bg-white/25 text-white'
             }`}
           >
@@ -78,7 +78,7 @@ export const GalleryPortal: React.FC<GalleryPortalProps> = ({ photos, videos, on
             onClick={() => setActiveTab('videos')}
             className={`px-4 py-2 rounded-md font-bold text-xs transition-colors flex items-center gap-1.5 ${
               activeTab === 'videos'
-                ? 'bg-amber-400 text-emerald-950 shadow-sm'
+                ? 'bg-[var(--theme-accent)] text-[var(--theme-dark)] shadow-sm'
                 : 'bg-white/15 hover:bg-white/25 text-white'
             }`}
           >
@@ -100,7 +100,7 @@ export const GalleryPortal: React.FC<GalleryPortalProps> = ({ photos, videos, on
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3 py-1 rounded-full font-medium transition-colors shrink-0 ${
                   selectedCategory === cat
-                    ? 'bg-emerald-800 text-white'
+                    ? 'bg-[var(--theme-primary)] text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
@@ -125,14 +125,14 @@ export const GalleryPortal: React.FC<GalleryPortalProps> = ({ photos, videos, on
                   />
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3 text-white">
-                  <span className="text-[10px] bg-emerald-600 px-2 py-0.5 rounded w-max mb-1">
+                  <span className="text-[10px] bg-[var(--theme-primary)] px-2 py-0.5 rounded w-max mb-1">
                     {photo.category}
                   </span>
                   <p className="text-xs font-semibold leading-tight line-clamp-2">{photo.title}</p>
                 </div>
                 <div className="p-2.5 bg-white border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-600">
                   <span className="truncate font-medium text-gray-800">{photo.title}</span>
-                  <Maximize2 className="w-3.5 h-3.5 text-gray-400 group-hover:text-emerald-700 shrink-0 ml-1" />
+                  <Maximize2 className="w-3.5 h-3.5 text-gray-400 group-hover:text-[var(--theme-primary)] shrink-0 ml-1" />
                 </div>
               </div>
             ))}

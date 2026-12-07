@@ -76,7 +76,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
         <div className="flex items-center space-x-2 text-gray-600">
           <button
             onClick={onBack}
-            className="inline-flex items-center space-x-1 text-emerald-800 hover:text-emerald-950 font-semibold"
+            className="inline-flex items-center space-x-1 text-[var(--theme-primary)] hover:text-[var(--theme-dark)] font-semibold"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>হোম</span>
@@ -91,10 +91,10 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
           {isActuallyLoggedIn && page && onEditPage && (
             <button
               onClick={() => onEditPage(page)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded font-bold text-xs transition-all shadow-xs ring-2 ring-emerald-500/50 hover:scale-102"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--theme-primary)] hover:bg-[var(--theme-dark)] text-white rounded font-bold text-xs transition-all shadow-xs ring-2 ring-[var(--theme-primary)] hover:scale-102"
               title="এই কন্টাক্ট পেজটির সকল তথ্য এডিট করুন"
             >
-              <Edit className="w-3.5 h-3.5 text-amber-300" />
+              <Edit className="w-3.5 h-3.5 text-[var(--theme-accent)]" />
               <span>পেজ এডিট করুন</span>
             </button>
           )}
@@ -114,7 +114,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
         <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-wide font-serif">
           {page?.title || 'যোগাযোগ ও সহায়তা কেন্দ্র (Contact Us)'}
         </h1>
-        <p className="text-emerald-200 text-xs sm:text-sm mt-1">
+        <p className="text-white/70 text-xs sm:text-sm mt-1">
           {page?.subtitle || 'রাজশাহী কোর্ট কলেজ, রাজপাড়া, রাজশাহী'}
         </p>
       </div>
@@ -123,7 +123,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
         {/* Contact Info Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-2">
-            <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-[color-mix(in_srgb,var(--theme-primary)_12%,white)] text-[var(--theme-primary)] flex items-center justify-center">
               <Building className="w-5 h-5" />
             </div>
             <h4 className="font-bold text-gray-900 text-xs">ক্যাম্পাস অবস্থান</h4>
@@ -154,7 +154,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
           </div>
 
           <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-2">
-            <div className="w-9 h-9 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-[color-mix(in_srgb,var(--theme-accent)_12%,white)] text-[color-mix(in_srgb,var(--theme-accent)_70%,black)] flex items-center justify-center">
               <Clock className="w-5 h-5" />
             </div>
             <h4 className="font-bold text-gray-900 text-xs">অফিস সময়সূচি</h4>
@@ -168,16 +168,16 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
         {/* Custom Editable Table from Page CMS */}
         {page?.table && page.table.headers && page.table.headers.length > 0 && (
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
+            <div className="flex items-center gap-2 text-[var(--theme-dark)] font-bold text-sm">
               <TableIcon className="w-4 h-4" />
               <span>{page.table.caption || 'দাপ্তরিক যোগাযোগ তালিকা'}</span>
             </div>
             <div className="overflow-x-auto border border-gray-300 rounded-lg shadow-2xs">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-emerald-800 text-white font-semibold">
+                  <tr className="bg-[var(--theme-primary)] text-white font-semibold">
                     {page.table.headers.map((h, idx) => (
-                      <th key={idx} className="p-2.5 border-b border-emerald-900">{h}</th>
+                      <th key={idx} className="p-2.5 border-b border-[var(--theme-dark)]">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -185,7 +185,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
                   {page.table.rows.map((row: any, rIdx) => {
                     const cells: string[] = Array.isArray(row) ? row : (row && Array.isArray(row.cells) ? row.cells : []);
                     return (
-                      <tr key={rIdx} className={rIdx % 2 === 0 ? 'bg-white' : 'bg-gray-50/70 hover:bg-emerald-50/40'}>
+                      <tr key={rIdx} className={rIdx % 2 === 0 ? 'bg-white' : 'bg-gray-50/70 hover:bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)]'}>
                         {cells.map((cell, cIdx) => (
                           <td key={cIdx} className="p-2.5 text-gray-800">{cell}</td>
                         ))}
@@ -204,7 +204,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
           <div className="md:col-span-6 space-y-4">
             <div className="space-y-1">
               <h3 className="font-bold text-gray-900 text-sm flex items-center gap-2">
-                <Send className="w-4 h-4 text-emerald-700" />
+                <Send className="w-4 h-4 text-[var(--theme-primary)]" />
                 <span>আমাদের বার্তা পাঠান (Contact & Inquiry Form)</span>
               </h3>
               <p className="text-gray-500 text-xs">
@@ -213,10 +213,10 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
             </div>
 
             {submitted ? (
-              <div className="p-5 bg-emerald-50 border border-emerald-300 rounded-xl text-center space-y-2 text-xs">
-                <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-                <h4 className="font-bold text-emerald-950 text-sm">আপনার বার্তা সফলভাবে গৃহীত হয়েছে!</h4>
-                <p className="text-emerald-800">আমাদের হেল্পডেস্ক টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে। ধন্যবাদ।</p>
+              <div className="p-5 bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] border border-[var(--theme-accent)] rounded-xl text-center space-y-2 text-xs">
+                <CheckCircle2 className="w-8 h-8 text-[var(--theme-primary)] mx-auto" />
+                <h4 className="font-bold text-[var(--theme-dark)] text-sm">আপনার বার্তা সফলভাবে গৃহীত হয়েছে!</h4>
+                <p className="text-[var(--theme-primary)]">আমাদের হেল্পডেস্ক টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে। ধন্যবাদ।</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3 text-xs">
@@ -229,7 +229,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
                       placeholder="পুরো নাম লিখুন"
-                      className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-emerald-700 outline-none"
+                      className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-[var(--theme-primary)] outline-none"
                     />
                   </div>
                   <div>
@@ -240,7 +240,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
                       value={formPhone}
                       onChange={(e) => setFormPhone(e.target.value)}
                       placeholder="০১৭১২-XXXXXX"
-                      className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-emerald-700 outline-none font-mono"
+                      className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-[var(--theme-primary)] outline-none font-mono"
                     />
                   </div>
                 </div>
@@ -253,7 +253,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
                       value={formEmail}
                       onChange={(e) => setFormEmail(e.target.value)}
                       placeholder="example@mail.com"
-                      className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-emerald-700 outline-none font-mono"
+                      className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-[var(--theme-primary)] outline-none font-mono"
                     />
                   </div>
                   <div>
@@ -264,7 +264,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
                       value={formSubject}
                       onChange={(e) => setFormSubject(e.target.value)}
                       placeholder="যেমন: ভর্তি সম্পর্কিত তথ্য"
-                      className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-emerald-700 outline-none"
+                      className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-[var(--theme-primary)] outline-none"
                     />
                   </div>
                 </div>
@@ -277,7 +277,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
                     value={formMessage}
                     onChange={(e) => setFormMessage(e.target.value)}
                     placeholder="আপনার বার্তা বা প্রশ্ন বিস্তারিত লিখুন..."
-                    className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-emerald-700 outline-none"
+                    className="w-full p-2 border border-gray-300 rounded focus:ring-1 focus:ring-[var(--theme-primary)] outline-none"
                   />
                 </div>
 
@@ -285,7 +285,7 @@ export const ContactPageView: React.FC<ContactPageViewProps> = ({
                   type="submit"
                   className="w-full sm:w-auto px-6 py-2 bg-[var(--theme-primary)] hover:opacity-90 text-white font-bold rounded-lg shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
-                  <Send className="w-3.5 h-3.5 text-amber-300" />
+                  <Send className="w-3.5 h-3.5 text-[var(--theme-accent)]" />
                   <span>বার্তা পাঠান</span>
                 </button>
               </form>

@@ -116,6 +116,13 @@ export default function App() {
   // View Mode: 'home' | 'page' | 'students' | 'gallery'
   const [viewMode, setViewMode] = useState<'home' | 'page' | 'students' | 'gallery'>('home');
   const [currentPageSlug, setCurrentPageSlug] = useState<string | null>(null);
+
+  // Transient synthesized page: a card item with no matching real page
+  // opens a generated page WITHOUT adding it to the pages list, so the
+  // admin Pages tab count never grows from frontend clicks. It becomes a
+  // real page only if the admin saves it from the editor (saveCustomPage),
+  // after which the effect below clears the transient copy.
+  const [transientPage, setTransientPage] = useState<CustomPage | null>(null);
   const [editPageSlugInAdmin, setEditPageSlugInAdmin] = useState<string | null>(null);
 
   // Modals States
@@ -212,7 +219,8 @@ export default function App() {
     loadAllData();
   }, []);
 
-  // Helper to find or synthesize a full custom page from a slug or item
+  // Helper to find a full custom page from a slug or item. Real pages
+  // win; the transient synthesized page is only a fallback.
   const findPageBySlug = (slug: string): CustomPage | null => {
     const cleanSlug = slug.replace(/^#/, '');
     const found = pages.find(p => p.slug === cleanSlug || p.id === cleanSlug);
@@ -222,8 +230,19 @@ export default function App() {
     const foundByTitle = pages.find(p => p.title.toLowerCase().includes(cleanSlug.toLowerCase()));
     if (foundByTitle) return foundByTitle;
 
+    if (transientPage && (transientPage.slug === cleanSlug || transientPage.id === cleanSlug)) return transientPage;
+    if (transientPage && transientPage.title.toLowerCase().includes(cleanSlug.toLowerCase())) return transientPage;
+
     return null;
   };
+
+  // Once a transient page has been saved as a real page (it then exists
+  // in the pages list), drop the transient copy.
+  useEffect(() => {
+    if (transientPage && pages.some(p => p.slug === transientPage.slug || p.id === transientPage.id)) {
+      setTransientPage(null);
+    }
+  }, [pages, transientPage]);
 
   // A page is hidden when it exists and isVisible === false. Hidden pages
   // must not open for visitors from any menu, card or link.
@@ -313,8 +332,12 @@ export default function App() {
         updatedAt: new Date().toISOString()
       };
       
-      // Add to pages list and open
-      setPages(prev => [synthesizedPage, ...prev]);
+      // Open as a TRANSIENT page only — never prepend to the pages list,
+      // so repeated clicks on the same item cannot grow the Pages count.
+      // Reuse the existing transient copy for the same slug.
+      if (transientPage?.slug !== synthesizedPage.slug) {
+        setTransientPage(synthesizedPage);
+      }
       setCurrentPageSlug(synthesizedPage.slug);
       setViewMode('page');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -375,7 +398,7 @@ export default function App() {
   } as React.CSSProperties;
 
   return (
-    <div style={themeVars} className="min-h-screen flex flex-col bg-[#f0f2f5] text-gray-800 antialiased selection:bg-emerald-700 selection:text-white">
+    <div style={themeVars} className="min-h-screen flex flex-col bg-[#f0f2f5] text-gray-800 antialiased selection:bg-[var(--theme-primary)] selection:text-white">
       {/* Top Banner, 5-Second Slider & Navigation with Reorderable Menus */}
       <Header
         settings={settings}
@@ -393,13 +416,13 @@ export default function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-4 py-4">
         {/* Hidden-page notice for visitors */}
         {hiddenPageNotice && (
-          <div className="mb-4 p-3.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm flex items-start gap-2.5 shadow-xs">
-            <EyeOff className="w-4 h-4 mt-0.5 shrink-0 text-amber-700" />
+          <div className="mb-4 p-3.5 rounded-lg border border-[var(--theme-accent)] bg-[color-mix(in_srgb,var(--theme-accent)_8%,white)] text-[color-mix(in_srgb,var(--theme-accent)_70%,black)] text-xs sm:text-sm flex items-start gap-2.5 shadow-xs">
+            <EyeOff className="w-4 h-4 mt-0.5 shrink-0 text-[var(--theme-accent)]" />
             <span className="flex-1 font-medium">{hiddenPageNotice}</span>
             <button
               type="button"
               onClick={() => setHiddenPageNotice(null)}
-              className="shrink-0 px-2 py-0.5 rounded bg-white border border-amber-300 text-amber-800 font-bold text-xs hover:bg-amber-100 cursor-pointer"
+              className="shrink-0 px-2 py-0.5 rounded bg-white border border-[var(--theme-accent)] text-[color-mix(in_srgb,var(--theme-accent)_70%,black)] font-bold text-xs hover:bg-[color-mix(in_srgb,var(--theme-accent)_12%,white)] cursor-pointer"
               aria-label="বন্ধ করুন"
             >
               ✕
@@ -483,7 +506,6 @@ export default function App() {
                   setIsAdminOpen(true);
                 }}
                 standalone
-                onNavigate={handleNavigateToSlug}
               />
             ) : currentPage ? (
               /* Dedicated Full Dynamic Page View (with 'পেজ এডিট করুন' gated by isLoggedIn) */
@@ -491,7 +513,7 @@ export default function App() {
                  an admin preview (via "ওয়েবসাইটে দেখুন") may open it. */
               currentPage.isVisible === false && adminPreviewSlug !== currentPage.slug ? (
                 <div className="w-full bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden mb-8 p-8 text-center">
-                  <EyeOff className="w-10 h-10 mx-auto text-amber-600 mb-3" />
+                  <EyeOff className="w-10 h-10 mx-auto text-[var(--theme-accent)] mb-3" />
                   <h2 className="text-base sm:text-lg font-bold text-gray-900 font-serif">এই পেজটি বর্তমানে লুকানো আছে</h2>
                   <p className="text-xs sm:text-sm text-gray-600 mt-2">
                     "{currentPage.title}" পেজটি অ্যাডমিন প্যানেল থেকে লুকানো হয়েছে। পেজটি দৃশ্যমান করা হলে আবার দেখা যাবে।
@@ -584,13 +606,13 @@ export default function App() {
           setEditPageSlugInAdmin(currentPageSlug);
           setIsAdminOpen(true);
         }}
-        className="fixed bottom-6 left-6 z-40 px-3.5 py-2 bg-[var(--theme-dark)] hover:opacity-90 text-white rounded-full flex items-center space-x-2 shadow-xl border border-emerald-600 text-xs font-semibold backdrop-blur-xs transition-all hover:scale-105"
+        className="fixed bottom-6 left-6 z-40 px-3.5 py-2 bg-[var(--theme-dark)] hover:opacity-90 text-white rounded-full flex items-center space-x-2 shadow-xl border border-[var(--theme-primary)] text-xs font-semibold backdrop-blur-xs transition-all hover:scale-105"
         title="কলেজ লগইন ও ম্যানেজমেন্ট পোর্টাল"
       >
-        <Lock className="w-4 h-4 text-amber-300" />
+        <Lock className="w-4 h-4 text-[var(--theme-accent)]" />
         <span className="hidden sm:inline">কলেজ লগইন</span>
         {isAdminLoggedIn && (
-          <span className="w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-white animate-pulse"></span>
+          <span className="w-2 h-2 rounded-full bg-[var(--theme-accent)] ring-2 ring-white animate-pulse"></span>
         )}
       </button>
 
@@ -645,6 +667,7 @@ export default function App() {
           adminTabs={adminTabs}
           sidebarWidgets={sidebarWidgets}
           initialEditSlug={editPageSlugInAdmin}
+          transientPage={transientPage}
           onAuthChange={(isAuthed) => {
             setIsAdminLoggedIn(isAuthed);
           }}

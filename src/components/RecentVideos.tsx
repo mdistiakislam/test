@@ -148,7 +148,7 @@ export const RecentVideos: React.FC<RecentVideosProps> = ({ videos }) => {
                       </h5>
                       <p className="text-[10px] text-gray-500 mt-0.5 flex items-center justify-between">
                         <span>{vid.channel}</span>
-                        <span className="text-emerald-700 font-medium">ভিডিও দেখুন ►</span>
+                        <span className="text-[var(--theme-primary)] font-medium">ভিডিও দেখুন ►</span>
                       </p>
                     </div>
                   </div>

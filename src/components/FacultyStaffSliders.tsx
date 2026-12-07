@@ -119,10 +119,10 @@ export const FacultyStaffSliders: React.FC<FacultyStaffSlidersProps> = ({
           />
           <div className="absolute inset-0 bg-linear-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
         </div>
-        <h4 className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-1 group-hover:text-emerald-800 transition-colors">
+        <h4 className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-1 group-hover:text-[var(--theme-primary)] transition-colors">
           {person.nameBn}
         </h4>
-        <p className="text-[11px] font-medium text-emerald-700 line-clamp-1 mt-0.5">
+        <p className="text-[11px] font-medium text-[var(--theme-primary)] line-clamp-1 mt-0.5">
           {person.designation}
         </p>
         {person.department && (
@@ -145,7 +145,7 @@ export const FacultyStaffSliders: React.FC<FacultyStaffSlidersProps> = ({
             onClick={() => onSelect(i)}
             aria-label={`স্লাইড ${i + 1} এ যান`}
             className={`h-2 rounded-full transition-all cursor-pointer ${
-              i === index ? 'w-5 bg-emerald-700' : 'w-2 bg-gray-300 hover:bg-gray-400'
+              i === index ? 'w-5 bg-[var(--theme-primary)]' : 'w-2 bg-gray-300 hover:bg-gray-400'
             }`}
           />
         ))}
@@ -167,16 +167,16 @@ export const FacultyStaffSliders: React.FC<FacultyStaffSlidersProps> = ({
         onTouchEnd={() => setIsTeacherPaused(false)}
       >
         {/* Header Bar */}
-        <div className="bg-gradient-to-r from-emerald-900 to-teal-800 text-white px-4 py-3 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[var(--theme-dark)] to-[var(--theme-primary)] text-white px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-700/60 flex items-center justify-center border border-emerald-400/30">
-              <Award className="w-4 h-4 text-amber-300" />
+            <div className="w-8 h-8 rounded-lg bg-[var(--theme-primary)] flex items-center justify-center border border-[var(--theme-accent)]">
+              <Award className="w-4 h-4 text-[var(--theme-accent)]" />
             </div>
             <div>
               <h3 className="font-bold text-sm md:text-base leading-tight">
                 সম্মানিত শিক্ষক ও অনুষদ সদস্যবৃন্দ
               </h3>
-              <p className="text-[11px] text-emerald-200">
+              <p className="text-[11px] text-white/70">
                 রাজশাহী কোর্ট কলেজের পাঠদান ও শিক্ষা কার্যক্রমে নিয়োজিত শিক্ষক পরিষদ
               </p>
             </div>
@@ -209,7 +209,7 @@ export const FacultyStaffSliders: React.FC<FacultyStaffSlidersProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('faculty-list')}
-              className="px-3.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs rounded-lg shadow-sm flex items-center gap-1.5 transition-transform transform active:scale-95 cursor-pointer"
+              className="px-3.5 py-1.5 bg-[var(--theme-accent)] hover:bg-[var(--theme-accent)] text-[var(--theme-dark)] font-bold text-xs rounded-lg shadow-sm flex items-center gap-1.5 transition-transform transform active:scale-95 cursor-pointer"
             >
               <span>সকল শিক্ষক</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -228,7 +228,7 @@ export const FacultyStaffSliders: React.FC<FacultyStaffSlidersProps> = ({
               className="flex transition-transform duration-500 ease-out"
               style={{ transform: `translateX(-${teacherIndex * step}%)` }}
             >
-              {teachers.map((teacher) => renderPersonCard(teacher, 'hover:border-emerald-500'))}
+              {teachers.map((teacher) => renderPersonCard(teacher, 'hover:border-[var(--theme-primary)]'))}
             </div>
             {renderDots(teacherIndex, maxTeacherIndex, setTeacherIndex)}
           </div>
@@ -244,10 +244,10 @@ export const FacultyStaffSliders: React.FC<FacultyStaffSlidersProps> = ({
         onTouchEnd={() => setIsStaffPaused(false)}
       >
         {/* Header Bar */}
-        <div className="bg-gradient-to-r from-slate-900 to-emerald-950 text-white px-4 py-3 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-slate-900 to-[var(--theme-dark)] text-white px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center border border-slate-600">
-              <Users className="w-4 h-4 text-emerald-400" />
+              <Users className="w-4 h-4 text-[var(--theme-accent)]" />
             </div>
             <div>
               <h3 className="font-bold text-sm md:text-base leading-tight">
@@ -286,7 +286,7 @@ export const FacultyStaffSliders: React.FC<FacultyStaffSlidersProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('staff-list')}
-              className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg shadow-sm flex items-center gap-1.5 transition-transform transform active:scale-95 cursor-pointer"
+              className="px-3.5 py-1.5 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary)] text-white font-bold text-xs rounded-lg shadow-sm flex items-center gap-1.5 transition-transform transform active:scale-95 cursor-pointer"
             >
               <span>সকল কর্মচারী</span>
               <ArrowRight className="w-3.5 h-3.5" />

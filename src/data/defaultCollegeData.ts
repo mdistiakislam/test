@@ -1089,7 +1089,7 @@ export const defaultAdminTabs = [
   { id: "tab-4", key: "leadership" as const, label: "শিক্ষক ও ডুপ্লিকেট রো", order: 4, enabled: true },
   { id: "tab-5", key: "gallery" as const, label: "ছবি ও ভিডিও গ্যালারি", order: 5, enabled: true },
   { id: "tab-6", key: "notices" as const, label: "নোটিশ বোর্ড", order: 6, enabled: true },
-  { id: "tab-7", key: "cards" as const, label: "১৪টি সেবা কার্ড", order: 7, enabled: true },
+  { id: "tab-7", key: "cards" as const, label: "সেবা কার্ড", order: 7, enabled: true },
   { id: "tab-8", key: "sidebar" as const, label: "সাইডবার উইজেট কাস্টমাইজ", order: 8, enabled: true },
   { id: "tab-9", key: "menu_order" as const, label: "মেনু ক্রম ও সিরিয়াল", order: 9, enabled: true },
   { id: "tab-10", key: "rbac" as const, label: "রোল পারমিশন ও ইউজার লক", order: 10, enabled: true },

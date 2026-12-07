@@ -30,11 +30,11 @@ export const LocationMap: React.FC<LocationMapProps> = ({ settings }) => {
           </p>
           <div className="flex items-center space-x-1.5 mt-1.5 text-xs">
             <span className="font-bold text-gray-800">4.3</span>
-            <div className="flex text-amber-500">
+            <div className="flex text-[var(--theme-accent)]">
               {[...Array(4)].map((_, i) => (
-                <Star key={i} className="w-3 h-3 fill-amber-500" />
+                <Star key={i} className="w-3 h-3 fill-[var(--theme-accent)]" />
               ))}
-              <Star className="w-3 h-3 fill-amber-500/40" />
+              <Star className="w-3 h-3 fill-[var(--theme-accent)]" />
             </div>
             <span className="text-[10px] text-gray-500">(243)</span>
           </div>
@@ -49,7 +49,7 @@ export const LocationMap: React.FC<LocationMapProps> = ({ settings }) => {
               <Navigation className="w-3 h-3" />
               <span>Open in Maps</span>
             </a>
-            <span className="text-[10px] text-emerald-700 font-medium">ক্যাম্পাস অবস্থান</span>
+            <span className="text-[10px] text-[var(--theme-primary)] font-medium">ক্যাম্পাস অবস্থান</span>
           </div>
         </div>
 

@@ -45,8 +45,8 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({ cards, pages = [], onS
     switch (slug) {
       case 'college-admin':
         return {
-          icon: <Building2 className="w-7 h-7 text-emerald-700" />,
-          bg: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          icon: <Building2 className="w-7 h-7 text-[var(--theme-primary)]" />,
+          bg: 'bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] text-[var(--theme-primary)] border-[color-mix(in_srgb,var(--theme-primary)_25%,white)]'
         };
       case 'academic':
         return {
@@ -55,8 +55,8 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({ cards, pages = [], onS
         };
       case 'student-menu':
         return {
-          icon: <GraduationCap className="w-7 h-7 text-emerald-700" />,
-          bg: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          icon: <GraduationCap className="w-7 h-7 text-[var(--theme-primary)]" />,
+          bg: 'bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] text-[var(--theme-primary)] border-[color-mix(in_srgb,var(--theme-primary)_25%,white)]'
         };
       case 'syllabus-routine':
         return {
@@ -65,13 +65,13 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({ cards, pages = [], onS
         };
       case 'admission':
         return {
-          icon: <UserPlus className="w-7 h-7 text-amber-700" />,
-          bg: 'bg-amber-50 text-amber-700 border-amber-200'
+          icon: <UserPlus className="w-7 h-7 text-[var(--theme-accent)]" />,
+          bg: 'bg-[color-mix(in_srgb,var(--theme-accent)_8%,white)] text-[var(--theme-accent)] border-[color-mix(in_srgb,var(--theme-accent)_20%,white)]'
         };
       case 'database':
         return {
-          icon: <Database className="w-7 h-7 text-teal-700" />,
-          bg: 'bg-teal-50 text-teal-700 border-teal-200'
+          icon: <Database className="w-7 h-7 text-[var(--theme-primary)]" />,
+          bg: 'bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] text-[var(--theme-primary)] border-[color-mix(in_srgb,var(--theme-primary)_25%,white)]'
         };
       case 'exam-results':
         return {
@@ -95,8 +95,8 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({ cards, pages = [], onS
         };
       case 'nis':
         return {
-          icon: <ShieldCheck className="w-7 h-7 text-emerald-800" />,
-          bg: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          icon: <ShieldCheck className="w-7 h-7 text-[var(--theme-primary)]" />,
+          bg: 'bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] text-[var(--theme-primary)] border-[color-mix(in_srgb,var(--theme-primary)_25%,white)]'
         };
       case 'co-curricular':
         return {
@@ -120,7 +120,7 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({ cards, pages = [], onS
         };
       default:
         return {
-          icon: <FileText className="w-7 h-7 text-emerald-700" />,
+          icon: <FileText className="w-7 h-7 text-[var(--theme-primary)]" />,
           bg: 'bg-gray-50 text-gray-700 border-gray-200'
         };
     }
@@ -158,11 +158,11 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({ cards, pages = [], onS
                     key={idx}
                     type="button"
                     onClick={() => onSelectItem(card.title, item)}
-                    className="w-full text-left flex items-center space-x-2 py-1 px-1.5 rounded hover:bg-emerald-50 text-xs md:text-[13px] text-gray-700 hover:text-emerald-900 transition-colors group cursor-pointer"
+                    className="w-full text-left flex items-center space-x-2 py-1 px-1.5 rounded hover:bg-[color-mix(in_srgb,var(--theme-primary)_8%,white)] text-xs md:text-[13px] text-gray-700 hover:text-[var(--theme-dark)] transition-colors group cursor-pointer"
                   >
                     {/* Small Green play icon bullet matching screenshot */}
-                    <span className="text-emerald-600 shrink-0 group-hover:translate-x-0.5 transition-transform">
-                      <Play className="w-2 h-2 fill-emerald-600" />
+                    <span className="text-[var(--theme-primary)] shrink-0 group-hover:translate-x-0.5 transition-transform">
+                      <Play className="w-2 h-2 fill-[var(--theme-primary)]" />
                     </span>
                     <span className="truncate group-hover:underline font-normal">
                       {item.label}
