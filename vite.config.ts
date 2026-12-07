@@ -6,6 +6,10 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // GitHub Pages serves this repo at https://mdistiakislam.github.io/test/
+    // so built asset URLs must be prefixed with /test/. (For Vercel, which
+    // serves from the domain root, change this back to '/'.)
+    base: '/test/',
     plugins: [
       react(),
       tailwindcss(),

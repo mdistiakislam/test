@@ -16,11 +16,16 @@ npm run build      # production build -> dist/
 of a peer-dependency conflict between Vite 8 and the Tailwind/React
 plugins. Vercel uses the same setting via `vercel.json`.
 
-## Deploy (Vercel)
+## Deploy (GitHub Pages)
 
-Connect this repo in Vercel. Framework: **Vite**, build command
-`npm run build`, output directory `dist`. No environment variables are
-required — the Firebase config is bundled in
+Live at **https://mdistiakislam.github.io/test/**
+
+The site is deployed from the `gh-pages` branch (built output only).
+`vite.config.ts` sets `base: '/test/'` so assets load under that path.
+To redeploy after changing `main`: run `npm run build`, then push the
+new `dist/` contents (except the unused binary screenshot in
+`dist/assets/aistudio/`) to the `gh-pages` branch. No environment
+variables are required — the Firebase config is bundled in
 `firebase-applet-config.json`.
 
 ## Project structure
