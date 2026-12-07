@@ -37,6 +37,11 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({ cards, onSelectItem })
           icon: <GraduationCap className="w-7 h-7 text-indigo-700" />,
           bg: 'bg-indigo-50 text-indigo-700 border-indigo-200'
         };
+      case 'student-menu':
+        return {
+          icon: <GraduationCap className="w-7 h-7 text-emerald-700" />,
+          bg: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        };
       case 'syllabus-routine':
         return {
           icon: <CalendarCheck className="w-7 h-7 text-rose-700" />,

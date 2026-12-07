@@ -310,12 +310,28 @@ export const defaultFeatureCards: FeatureCard[] = [
     ]
   },
   {
+    id: "card-student-menu",
+    slug: "student-menu",
+    title: "শিক্ষার্থী কর্নার ও ডিজিটাল সেবা",
+    icon: "GraduationCap",
+    category: "STUDENT MENU",
+    order: 3,
+    items: [
+      { label: "শ্রেণিভিত্তিক শিক্ষার্থী ডাটাবেজ", url: "#student-roster" },
+      { label: "কৃতি শিক্ষার্থী ও মেধা তালিকা", url: "#meritorious-students" },
+      { label: "ক্লাস ও পরীক্ষার রুটিন", url: "#class-routines" },
+      { label: "অধ্যয়ন সহায়ক সামগ্রী ও নোট", url: "#study-supplements" },
+      { label: "ডিজিটাল অ্যাসাইনমেন্ট ও টাস্ক", url: "#student-assignments" },
+      { label: "অনলাইন ফলাফল অনুসন্ধান", url: "#online-results" }
+    ]
+  },
+  {
     id: "card-3",
     slug: "syllabus-routine",
     title: "সিলেবাস ও ক্লাস রুটিন",
     icon: "CalendarCheck",
     category: "academic",
-    order: 3,
+    order: 4,
     items: [
       { label: "উচ্চ মাধ্যমিক সিলেবাস", url: "#routine-hsc" },
       { label: "স্নাতক (পাস) রুটিন", url: "#routine-degree" },
@@ -332,7 +348,7 @@ export const defaultFeatureCards: FeatureCard[] = [
     title: "ভর্তি সম্পর্কিত",
     icon: "UserPlus",
     category: "admission",
-    order: 4,
+    order: 5,
     items: [
       { label: "ভর্তির আবেদন (অনলাইন)", url: "#apply-online" },
       { label: "উচ্চ মাধ্যমিক ভর্তি নির্দেশিকা", url: "#hsc-admission" },
@@ -348,7 +364,7 @@ export const defaultFeatureCards: FeatureCard[] = [
     title: "ডাটাবেজ",
     icon: "Database",
     category: "database",
-    order: 5,
+    order: 6,
     items: [
       { label: "কলেজ ডাটাবেজ", url: "#college-db" },
       { label: "শিক্ষক ডাটাবেজ", url: "#teacher-db" },
@@ -364,7 +380,7 @@ export const defaultFeatureCards: FeatureCard[] = [
     title: "পরীক্ষা ও ফলাফল সংক্রান্ত",
     icon: "Award",
     category: "exam",
-    order: 6,
+    order: 7,
     items: [
       { label: "অভ্যন্তরীণ পরীক্ষার এডমিট কার্ড", url: "#admit-card" },
       { label: "স্নাতক (সম্মান) ও স্নাতকোত্তর ফলাফল", url: "#honours-result" },
@@ -381,7 +397,7 @@ export const defaultFeatureCards: FeatureCard[] = [
     title: "ফরম পূরণ সম্পর্কিত",
     icon: "FileText",
     category: "exam",
-    order: 7,
+    order: 8,
     items: [
       { label: "উচ্চ মাধ্যমিক ফরম পূরণ", url: "#hsc-form-fillup" },
       { label: "স্নাতক (পাস)", url: "#degree-form-fillup" },
@@ -396,7 +412,7 @@ export const defaultFeatureCards: FeatureCard[] = [
     title: "সিটিজেন চার্টার",
     icon: "Users",
     category: "charter",
-    order: 8,
+    order: 9,
     items: [
       { label: "সেবা প্রদান প্রতিশ্রুতি", url: "#service-promise" },
       { label: "কলেজ সিটিজেন চার্টার", url: "#college-charter" },
@@ -411,7 +427,7 @@ export const defaultFeatureCards: FeatureCard[] = [
     title: "বার্ষিক কর্মসম্পাদন চুক্তি",
     icon: "FileCheck",
     category: "governance",
-    order: 9,
+    order: 10,
     items: [
       { label: "বার্ষিক কর্ম সম্পাদন চুক্তি (APA)", url: "#apa-main" },
       { label: "অফিস আদেশ ও নোটিশ", url: "#office-orders" },
@@ -427,7 +443,7 @@ export const defaultFeatureCards: FeatureCard[] = [
     title: "শুদ্ধাচার পরিকল্পনা",
     icon: "ShieldCheck",
     category: "governance",
-    order: 10,
+    order: 11,
     items: [
       { label: "শুদ্ধাচার কর্মকৌশল (NIS)", url: "#nis-strategy" },
       { label: "আদেশ/বিজ্ঞপ্তি", url: "#nis-notices" },
@@ -442,7 +458,7 @@ export const defaultFeatureCards: FeatureCard[] = [
     title: "সহশিক্ষা কার্যক্রম",
     icon: "Sparkles",
     category: "activities",
-    order: 11,
+    order: 12,
     items: [
       { label: "ডিবেটিং সোসাইটি (বিতর্ক ক্লাব)", url: "#debating" },
       { label: "বিএনসিসি সেনা শাখা", url: "#bncc-army" },
@@ -460,7 +476,7 @@ export const defaultFeatureCards: FeatureCard[] = [
     title: "অনলাইন শিক্ষা",
     icon: "Laptop",
     category: "academic",
-    order: 12,
+    order: 13,
     items: [
       { label: "উচ্চ মাধ্যমিক অনলাইন ক্লাস", url: "#online-hsc" },
       { label: "স্নাতক (পাস) ভিডিও লেকচার", url: "#online-degree" },
@@ -477,7 +493,7 @@ export const defaultFeatureCards: FeatureCard[] = [
     title: "ফরম ডাউনলোড",
     icon: "Download",
     category: "downloads",
-    order: 13,
+    order: 14,
     items: [
       { label: "শিক্ষক ও কর্মচারী ছুটির ফরম", url: "#leave-form" },
       { label: "পাসপোর্ট আবেদন প্রত্যয়ন ফরম", url: "#passport-form" },
@@ -495,7 +511,7 @@ export const defaultFeatureCards: FeatureCard[] = [
     title: "অফিস আদেশ/বিজ্ঞপ্তি",
     icon: "BellRing",
     category: "administration",
-    order: 14,
+    order: 15,
     items: [
       { label: "সকল অফিস আদেশ ও নোটিশ", url: "#all-office-orders" },
       { label: "অন্যান্য জরুরি নোটিশ", url: "#urgent-notices" },

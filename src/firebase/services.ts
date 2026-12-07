@@ -205,7 +205,21 @@ export async function deleteGoverningPersonById(id: string): Promise<void> {
   }
 }
 
-// ================= 14 Feature Cards =================
+// ================= 15 Feature Cards =================
+// Student-menu card (শিক্ষার্থী কর্নার ও ডিজিটাল সেবা) is guaranteed to
+// exist: if an already-deployed Firestore feature_cards collection does
+// not contain it yet, it is injected here (same pattern as the master
+// dev-user injection in fetchUserRoles) and written back to Firestore +
+// localStorage, so the live site shows it without a manual re-seed.
+function ensureStudentMenuCard(list: FeatureCard[]): FeatureCard[] {
+  const card = defaultFeatureCards.find(c => c.slug === 'student-menu');
+  if (!card) return list;
+  if (list.some(c => c.slug === 'student-menu')) return list;
+  const withCard = [...list, card];
+  withCard.sort((a, b) => a.order - b.order);
+  return withCard;
+}
+
 export async function fetchFeatureCards(): Promise<FeatureCard[]> {
   try {
     const colRef = collection(db, 'feature_cards');
@@ -216,13 +230,25 @@ export async function fetchFeatureCards(): Promise<FeatureCard[]> {
         list.push({ id: d.id, ...(d.data() as Omit<FeatureCard, 'id'>) });
       });
       list.sort((a, b) => a.order - b.order);
-      setLocal('feature_cards', list);
-      return list;
+      const withCard = ensureStudentMenuCard(list);
+      setLocal('feature_cards', withCard);
+      if (withCard.length !== list.length) {
+        // Persist the injected student-menu card to Firestore (best effort).
+        try {
+          const injected = withCard.find(c => c.slug === 'student-menu');
+          if (injected) await setDoc(doc(db, 'feature_cards', injected.id), injected, { merge: true });
+        } catch (err) {
+          console.warn('Firestore save student-menu card warning:', err);
+        }
+      }
+      return withCard;
     }
   } catch (err) {
     console.warn('Firestore fetch feature cards failed:', err);
   }
-  return getLocal<FeatureCard[]>('feature_cards', defaultFeatureCards);
+  const local = ensureStudentMenuCard(getLocal<FeatureCard[]>('feature_cards', defaultFeatureCards));
+  setLocal('feature_cards', local);
+  return local;
 }
 
 export async function saveFeatureCard(card: FeatureCard): Promise<void> {

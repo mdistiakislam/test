@@ -74,7 +74,6 @@ import { DynamicPageView } from './components/DynamicPageView';
 import { StudentPortal } from './components/StudentPortal';
 import { GalleryPortal } from './components/GalleryPortal';
 import { ContactPageView } from './components/ContactPageView';
-import { StudentMenuSection } from './components/StudentMenuSection';
 import { FacultyStaffSliders } from './components/FacultyStaffSliders';
 import { 
   NoticeModal, 
@@ -415,6 +414,8 @@ export default function App() {
                   setEditPageSlugInAdmin(p.slug);
                   setIsAdminOpen(true);
                 }}
+                standalone
+                onNavigate={handleNavigateToSlug}
               />
             ) : currentPage ? (
               /* Dedicated Full Dynamic Page View (with 'পেজ এডিট করুন' gated by isLoggedIn) */
@@ -440,16 +441,10 @@ export default function App() {
                   onViewAllNotices={() => setIsAllNoticesOpen(true)}
                 />
 
-                {/* 14 Feature Cards (Each Item Links Directly to its Dedicated Page!) */}
+                {/* 15 Feature Cards (Each Item Links Directly to its Dedicated Page!) */}
                 <FeatureGrid
                   cards={featureCards}
                   onSelectItem={handleFeatureItemClick}
-                />
-
-                {/* Student Corner / Menu Showcase on Front Page */}
-                <StudentMenuSection
-                  onNavigate={handleNavigateToSlug}
-                  pages={pages}
                 />
 
                 {/* Teachers and Staff Dual Sliders right before Recent Videos */}

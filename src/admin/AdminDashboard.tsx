@@ -2744,6 +2744,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onClick={() => setEditingPerson({
                     id: `gov-${Date.now()}`,
                     role: 'faculty',
+                    personType: 'teacher',
                     nameBn: 'নতুন শিক্ষকের নাম',
                     nameEn: 'Teacher Name',
                     designation: 'প্রভাষক',
@@ -2798,6 +2799,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         className="w-full p-2 border rounded font-mono"
                       />
                     </div>
+                    <div>
+                      <label className="block text-gray-700 font-semibold mb-1">ধরন (শিক্ষক / কর্মচারী / নেতৃত্ব)</label>
+                      <select
+                        value={editingPerson.personType || 'teacher'}
+                        onChange={(e) => setEditingPerson({ ...editingPerson, personType: e.target.value as GoverningPerson['personType'] })}
+                        className="w-full p-2 border rounded bg-white"
+                      >
+                        <option value="teacher">শিক্ষক</option>
+                        <option value="staff">কর্মচারী</option>
+                        <option value="leadership">নেতৃত্ব (সভাপতি / অধ্যক্ষ)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-gray-700 font-semibold mb-1">পদ / রোল</label>
+                      <select
+                        value={editingPerson.role}
+                        onChange={(e) => setEditingPerson({ ...editingPerson, role: e.target.value as GoverningPerson['role'] })}
+                        className="w-full p-2 border rounded bg-white"
+                      >
+                        <option value="faculty">শিক্ষক (Faculty)</option>
+                        <option value="staff">কর্মচারী (Staff)</option>
+                        <option value="principal">অধ্যক্ষ</option>
+                        <option value="president">সভাপতি</option>
+                        <option value="it_consultant">আইটি কনসালট্যান্ট</option>
+                      </select>
+                    </div>
                   </div>
                   <div className="flex justify-end gap-2 pt-2 border-t">
                     <button type="button" onClick={() => setEditingPerson(null)} className="px-3 py-1.5 border rounded">বাতিল</button>
@@ -2830,6 +2857,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <div>
                         <h4 className="font-bold text-gray-900 text-xs">{p.nameBn}</h4>
                         <p className="text-emerald-800 text-[11px] font-medium">{p.designation}</p>
+                        <p className="text-gray-500 text-[10px]">
+                          {p.personType === 'staff' ? 'কর্মচারী' : p.personType === 'leadership' ? 'নেতৃত্ব' : 'শিক্ষক'}
+                        </p>
                         {p.phone && <p className="text-gray-500 text-[10px]">{p.phone}</p>}
                       </div>
                     </div>

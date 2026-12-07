@@ -47,6 +47,10 @@ interface StudentPortalProps {
   initialTab?: 'roster' | 'meritorious' | 'routines' | 'supplements' | 'assignments' | 'result';
   pageMeta?: CustomPage | null;
   onEditPage?: (page: CustomPage) => void;
+  // Standalone mode: one sub-page only — no tab bar, no generic portal hero.
+  // The page shows only the initialTab's content, with its own hero.
+  standalone?: boolean;
+  onNavigate?: (slug: string) => void;
 }
 
 export const StudentPortal: React.FC<StudentPortalProps> = ({
@@ -60,7 +64,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   isLoggedIn,
   initialTab = 'roster',
   pageMeta,
-  onEditPage
+  onEditPage,
+  standalone = false,
+  onNavigate
 }) => {
   // Main Sub-tabs for the Student Menu
   const [activeTab, setActiveTab] = useState<'roster' | 'meritorious' | 'routines' | 'supplements' | 'assignments' | 'result'>(initialTab);
@@ -70,6 +76,20 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       setActiveTab(initialTab);
     }
   }, [initialTab]);
+
+  // Per-tab hero (used in standalone mode, one sub-page per page)
+  const TAB_META: Record<typeof activeTab, { title: string; subtitle: string; slug: string; label: string }> = {
+    roster: { title: 'শ্রেণিভিত্তিক শিক্ষার্থী ডাটাবেজ', subtitle: 'একাদশ, দ্বাদশ ও ডিগ্রি শিক্ষার্থীদের তালিকা ও বিবরণ', slug: 'student-roster', label: 'শ্রেণিভিত্তিক শিক্ষার্থী ডাটাবেজ' },
+    meritorious: { title: 'কৃতি শিক্ষার্থী ও মেধা তালিকা', subtitle: 'বোর্ড বৃত্তি, জিপিএ-৫ ও বিশেষ কৃতিত্ব অর্জনকারী', slug: 'meritorious-students', label: 'কৃতি শিক্ষার্থী ও মেধা তালিকা' },
+    routines: { title: 'ক্লাস ও পরীক্ষার রুটিন', subtitle: 'বিভাগভিত্তিক নিয়মিত ক্লাসের সময়সূচি ও পিডিএফ', slug: 'class-routines', label: 'ক্লাস ও পরীক্ষার রুটিন' },
+    supplements: { title: 'অধ্যয়ন সহায়ক সামগ্রী ও নোট', subtitle: 'শিক্ষকদের তৈরিকৃত লেকচার শিট ও হ্যান্ডনোট ড্রাইভ লিংক', slug: 'study-supplements', label: 'অধ্যয়ন সহায়ক সামগ্রী ও নোট' },
+    assignments: { title: 'ডিজিটাল অ্যাসাইনমেন্ট ও টাস্ক', subtitle: 'বিষয়ভিত্তিক অ্যাসাইনমেন্ট ও জমাদানের ডেডলাইন', slug: 'student-assignments', label: 'ডিজিটাল অ্যাসাইনমেন্ট ও টাস্ক' },
+    result: { title: 'অনলাইন ফলাফল অনুসন্ধান', subtitle: 'রোল ও রেজিস্ট্রেশন দিয়ে অভ্যন্তরীণ পরীক্ষার মার্কশিট', slug: 'online-results', label: 'অনলাইন ফলাফল অনুসন্ধান' }
+  };
+  const tabMeta = TAB_META[activeTab];
+  const otherStudentPages = (Object.keys(TAB_META) as Array<keyof typeof TAB_META>)
+    .filter((key) => key !== activeTab)
+    .map((key) => TAB_META[key]);
   
   // Roster Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -135,15 +155,23 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
             <span>হোম</span>
           </button>
           <span>/</span>
-          <span className="text-gray-500">শিক্ষার্থী তথ্য</span>
-          <span>/</span>
+          {!standalone && (
+            <>
+              <span className="text-gray-500">শিক্ষার্থী তথ্য</span>
+              <span>/</span>
+            </>
+          )}
           <span className="text-gray-900 font-bold">
-            {activeTab === 'roster' && 'শ্রেণিভিত্তিক শিক্ষার্থী তালিকা'}
-            {activeTab === 'meritorious' && 'কৃতি শিক্ষার্থী সম্মাননা তালিকা'}
-            {activeTab === 'routines' && 'ক্লাস ও পরীক্ষার রুটিন'}
-            {activeTab === 'supplements' && 'অধ্যয়ন সহায়ক সামগ্রী ও লেকচার শিট'}
-            {activeTab === 'assignments' && 'শিক্ষার্থী অ্যাসাইনমেন্ট'}
-            {activeTab === 'result' && 'অনলাইন ফলাফল অনুসন্ধান'}
+            {standalone ? tabMeta.title : (
+              <>
+                {activeTab === 'roster' && 'শ্রেণিভিত্তিক শিক্ষার্থী তালিকা'}
+                {activeTab === 'meritorious' && 'কৃতি শিক্ষার্থী সম্মাননা তালিকা'}
+                {activeTab === 'routines' && 'ক্লাস ও পরীক্ষার রুটিন'}
+                {activeTab === 'supplements' && 'অধ্যয়ন সহায়ক সামগ্রী ও লেকচার শিট'}
+                {activeTab === 'assignments' && 'শিক্ষার্থী অ্যাসাইনমেন্ট'}
+                {activeTab === 'result' && 'অনলাইন ফলাফল অনুসন্ধান'}
+              </>
+            )}
           </span>
         </div>
 
@@ -181,14 +209,19 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
             <GraduationCap className="w-6 h-6 text-amber-300" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold font-serif">শিক্ষার্থী মেনু ও সেন্ট্রাল পোর্টাল</h1>
+            <h1 className="text-xl sm:text-2xl font-bold font-serif">
+              {standalone ? tabMeta.title : 'শিক্ষার্থী মেনু ও সেন্ট্রাল পোর্টাল'}
+            </h1>
             <p className="text-xs sm:text-sm text-emerald-200">
-              রাজশাহী কোর্ট কলেজের শ্রেণিভিত্তিক শিক্ষার্থী তালিকা, কৃতি শিক্ষার্থী, ক্লাস রুটিন, অ্যাসাইনমেন্ট ও ফলাফল
+              {standalone
+                ? tabMeta.subtitle
+                : 'রাজশাহী কোর্ট কলেজের শ্রেণিভিত্তিক শিক্ষার্থী তালিকা, কৃতি শিক্ষার্থী, ক্লাস রুটিন, অ্যাসাইনমেন্ট ও ফলাফল'}
             </p>
           </div>
         </div>
 
-        {/* Quick Stats Strip */}
+        {/* Quick Stats Strip (roster only in standalone mode) */}
+        {(!standalone || activeTab === 'roster') && (
         <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-4 max-w-lg bg-black/25 p-2.5 rounded-lg border border-white/10 text-center text-xs">
           <div>
             <span className="text-gray-300 text-[10px] sm:text-xs">মোট ডাটাবেজ</span>
@@ -203,9 +236,11 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
             <p className="text-base sm:text-lg font-bold text-emerald-300 font-mono">{femaleCount} জন</p>
           </div>
         </div>
+        )}
       </div>
 
-      {/* Navigation Sub-Tabs */}
+      {/* Navigation Sub-Tabs (hidden in standalone mode — one sub-page per page) */}
+      {!standalone && (
       <div className="flex items-center overflow-x-auto bg-gray-100 border-b border-gray-300 px-4 pt-2 gap-1 text-xs">
         <button
           onClick={() => setActiveTab('roster')}
@@ -279,6 +314,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           <span>অনলাইন ফলাফল অনুসন্ধান</span>
         </button>
       </div>
+      )}
 
       <div className="p-4 sm:p-6">
         {/* ================= TAB 1: ROSTER (শ্রেণি, বিভাগ ও লিঙ্গভিত্তিক তালিকা) ================= */}
@@ -750,6 +786,27 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           </div>
         )}
       </div>
+
+      {/* Other student sub-pages (standalone mode only) */}
+      {standalone && onNavigate && (
+        <div className="mx-4 sm:mx-6 mb-6 p-4 rounded-lg border border-gray-200 bg-gray-50">
+          <h3 className="text-xs font-bold text-gray-800 mb-2.5">অন্যান্য শিক্ষার্থী পেজ</h3>
+          <ul className="space-y-1.5">
+            {otherStudentPages.map((page) => (
+              <li key={page.slug}>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(page.slug)}
+                  className="w-full text-left flex items-center space-x-2 py-1 px-1.5 rounded hover:bg-emerald-50 text-xs text-gray-700 hover:text-emerald-900 transition-colors cursor-pointer"
+                >
+                  <span className="text-emerald-600 shrink-0">▶</span>
+                  <span className="hover:underline">{page.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 };
