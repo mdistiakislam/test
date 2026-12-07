@@ -72,6 +72,7 @@ import { LocationMap } from './components/LocationMap';
 import { Sidebar } from './components/Sidebar';
 import { Footer } from './components/Footer';
 import { DynamicPageView } from './components/DynamicPageView';
+import { NotFoundPage } from './components/NotFoundPage';
 import { StudentPortal } from './components/StudentPortal';
 import { GalleryPortal } from './components/GalleryPortal';
 import { ContactPageView } from './components/ContactPageView';
@@ -106,16 +107,18 @@ export default function App() {
   const [navMenuItems, setNavMenuItems] = useState<NavMenuItem[]>(defaultNavMenuItems);
   const [adminTabs, setAdminTabs] = useState<AdminTabItem[]>(defaultAdminTabs);
   const [sidebarWidgets, setSidebarWidgets] = useState<SidebarWidgetSettings>(defaultSidebarWidgets);
-  const [, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   // Authentication status state (determines whether "পেজ এডিট করুন" button is shown)
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(() => {
     return localStorage.getItem('rcc_admin_authed') === 'true';
   });
 
-  // View Mode: 'home' | 'page' | 'students' | 'gallery'
-  const [viewMode, setViewMode] = useState<'home' | 'page' | 'students' | 'gallery'>('home');
+  // View Mode: 'home' | 'page' | 'students' | 'gallery' | 'not-found'
+  const [viewMode, setViewMode] = useState<'home' | 'page' | 'students' | 'gallery' | 'not-found'>('home');
   const [currentPageSlug, setCurrentPageSlug] = useState<string | null>(null);
+  // Slug shown by the in-app 404 view for an unknown clean URL.
+  const [notFoundSlug, setNotFoundSlug] = useState<string | null>(null);
 
   // Transient synthesized page: a card item with no matching real page
   // opens a generated page WITHOUT adding it to the pages list, so the
@@ -131,6 +134,48 @@ export default function App() {
   const [hiddenPageNotice, setHiddenPageNotice] = useState<string | null>(null);
   const [adminPreviewSlug, setAdminPreviewSlug] = useState<string | null>(null);
   const adminPreviewSlugRef = useRef<string | null>(null);
+
+  // ---------- Clean-URL routing (History API) ----------
+  // The site is statically hosted at https://mdistiakislam.github.io/test/
+  // (Vite base '/test/'), so every page has a clean URL like
+  // /test/faculty-list and /test/ for home. window.history.pushState
+  // changes the address bar without reloading. A direct load of a deep
+  // link would 404 on GitHub Pages, so public/404.html saves the path and
+  // redirects to /test/, where the inline script in index.html restores
+  // it before this app reads the pathname.
+  // BASE_PATH is '/test' on GitHub Pages and '' when served from root
+  // (local dev), derived from the current pathname.
+  const BASE_PATH = (typeof window !== 'undefined' &&
+    (window.location.pathname === '/test' || window.location.pathname.startsWith('/test/')))
+    ? '/test' : '';
+
+  const slugFromPathname = (pathname: string): string => {
+    let p = pathname;
+    if (BASE_PATH && p.startsWith(BASE_PATH)) p = p.slice(BASE_PATH.length);
+    try { p = decodeURIComponent(p); } catch { /* keep raw */ }
+    return p.replace(/^\/+|\/+$/g, '');
+  };
+
+  const urlForSlug = (slug: string | null): string =>
+    slug ? `${BASE_PATH}/${slug}` : `${BASE_PATH}/`;
+
+  // Change the address bar without reloading. pushState never fires a
+  // popstate event, so programmatic navigation cannot loop.
+  const setUrl = (slug: string | null, replace = false) => {
+    const target = urlForSlug(slug);
+    if (window.location.pathname === target) return;
+    if (replace) window.history.replaceState(null, '', target);
+    else window.history.pushState(null, '', target);
+  };
+
+  const goHome = (replace = false) => {
+    setViewMode('home');
+    setCurrentPageSlug(null);
+    setAdminPreviewSlug(null);
+    adminPreviewSlugRef.current = null;
+    setNotFoundSlug(null);
+    setUrl(null, replace);
+  };
 
   const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
   const [isAllNoticesOpen, setIsAllNoticesOpen] = useState(false);
@@ -255,24 +300,143 @@ export default function App() {
     setHiddenPageNotice(`"${page.title}" পেজটি বর্তমানে লুকানো আছে। অ্যাডমিন প্যানেল থেকে পেজটি দৃশ্যমান করলে আবার দেখা যাবে।`);
   };
 
-  const handleNavigateToSlug = (slug: string, adminPreview = false) => {
+  // Look up a feature-card item by slug (the source of synthesized pages).
+  const findFeatureItem = (slug: string): { cardTitle: string; item: FeatureCardItem } | null => {
+    for (const card of featureCards) {
+      const item = card.items.find(i => (i.url || '').replace(/^#/, '') === slug);
+      if (item) return { cardTitle: card.title, item };
+    }
+    return null;
+  };
+
+  // Build the generated page for a card item with no matching real page
+  // (same content as the old handleFeatureItemClick synthesis).
+  const buildSynthesizedPage = (rawSlug: string, cardTitle: string, label: string): CustomPage => ({
+    id: `page-${rawSlug || Date.now()}`,
+    slug: rawSlug || `service-${Date.now()}`,
+    title: label,
+    subtitle: `${cardTitle} সংক্রান্ত বিস্তারিত তথ্যাবলী ও সেবা`,
+    category: cardTitle,
+    featuredImage: settings.heroImageUrl,
+    content: `রাজশাহী কোর্ট কলেজের "${cardTitle}" সেবার আওতাভুক্ত "${label}" বিভাগের পূর্ণাঙ্গ বিবরণী।\n\nশিক্ষার্থীদের পাঠদান, ভর্তি, পরীক্ষা ও একাডেমিক তথ্যাদি নিশ্চিত করার লক্ষ্যে এই বিভাগটি পরিচালিত হয়। যে কোনো প্রয়োজনে কলেজ অফিসে সরাসরি যোগাযোগ করার পরামর্শ দেওয়া হলো।`,
+    table: {
+      caption: `${label} তথ্য বিবরণী ও সময়সূচি`,
+      headers: ['বিবরণ', 'সময় / স্থান', 'দায়িত্বপ্রাপ্ত কর্মকর্তা'],
+      rows: [
+        ['সেবা প্রদান', 'সকাল ১০:০০ - বিকাল ৩:০০', 'সংশ্লিষ্ট শাখা প্রধান'],
+        ['আবেদন প্রক্রিয়া', 'অনলাইন ও অফলাইন উভয় মাধ্যমে', 'অফিস সহকারী'],
+        ['সেবা নিষ্পত্তির সময়', '১ থেকে ৩ কার্যদিবস', 'প্রশাসনিক কর্মকর্তা']
+      ]
+    },
+    documents: [
+      {
+        title: `${label} সংক্রান্ত প্রয়োজনীয় ফরম ও নির্দেশিকা (PDF)`,
+        fileUrl: 'https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs/view?usp=sharing',
+        size: '580 KB',
+        date: '২০২৬-১১-০১'
+      }
+    ],
+    updatedAt: new Date().toISOString()
+  });
+
+  // Open a slug: hidden-page check, then a real page, else a synthesized
+  // page from a feature-card item, else the in-app 404 view.
+  // updateUrl 'push' is for clicks; 'none' when the address bar already
+  // shows the slug (popstate / initial load). A blocked hidden page never
+  // touches the address bar and never changes the current view.
+  const openSlugCore = (slug: string, opts: { preview?: boolean; updateUrl: 'push' | 'none' }): 'opened' | 'blocked' | 'not-found' => {
     const cleanSlug = slug.replace(/^#/, '');
     // One-shot admin preview bypass (set by onNavigateToPage below).
-    const isPreview = adminPreview || adminPreviewSlugRef.current === cleanSlug;
+    const isPreview = !!opts.preview || adminPreviewSlugRef.current === cleanSlug;
     if (!isPreview) {
       const hidden = isHiddenPage(cleanSlug);
       if (hidden) {
         showHiddenNotice(hidden);
-        return;
+        return 'blocked';
       }
     }
     adminPreviewSlugRef.current = null;
     setAdminPreviewSlug(isPreview ? cleanSlug : null);
     setHiddenPageNotice(null);
+    setNotFoundSlug(null);
+    const page = findPageBySlug(cleanSlug);
+    if (page) {
+      setCurrentPageSlug(page.slug);
+      setViewMode('page');
+      if (opts.updateUrl === 'push') setUrl(page.slug);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return 'opened';
+    }
+    const found = findFeatureItem(cleanSlug);
+    if (found) {
+      const synthesized = buildSynthesizedPage(cleanSlug, found.cardTitle, found.item.label);
+      // Open as a TRANSIENT page only — never add it to the pages list.
+      if (transientPage?.slug !== synthesized.slug) setTransientPage(synthesized);
+      setCurrentPageSlug(synthesized.slug);
+      setViewMode('page');
+      if (opts.updateUrl === 'push') setUrl(synthesized.slug);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return 'opened';
+    }
+    // Unknown slug: designed in-app 404 view; the address bar keeps the
+    // requested clean URL (it is not silently rewritten to home).
     setCurrentPageSlug(cleanSlug);
-    setViewMode('page');
+    setNotFoundSlug(cleanSlug);
+    setViewMode('not-found');
+    if (opts.updateUrl === 'push') setUrl(cleanSlug);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    return 'not-found';
   };
+
+  const handleNavigateToSlug = (slug: string, adminPreview = false) => {
+    openSlugCore(slug, { preview: adminPreview, updateUrl: 'push' });
+  };
+
+  // Apply a clean URL path (initial deep link + browser back/forward).
+  // The URL already shows the slug here, so the address bar is left
+  // alone — except a blocked hidden page, which is replaced with home.
+  const applyRoute = (pathname: string) => {
+    let slug = slugFromPathname(pathname);
+    // Legacy hash URLs (#/slug or #slug) → treat as that slug.
+    if (!slug && window.location.hash) {
+      const h = window.location.hash.replace(/^#\/?/, '');
+      if (h) { try { slug = decodeURIComponent(h); } catch { slug = h; } }
+    }
+    if (!slug) { goHome(true); return; }
+    if (slug === 'gallery') {
+      setViewMode('gallery');
+      setCurrentPageSlug(null);
+      setAdminPreviewSlug(null);
+      setNotFoundSlug(null);
+      return;
+    }
+    const result = openSlugCore(slug, { updateUrl: 'none' });
+    if (result === 'blocked') goHome(true);
+  };
+
+  // Always call the latest applyRoute (fresh pages/featureCards) from
+  // listeners and effects, so no stale closure can route against old data.
+  const applyRouteRef = useRef(applyRoute);
+  useEffect(() => { applyRouteRef.current = applyRoute; });
+
+  // Browser back/forward. pushState/replaceState never fire popstate, so
+  // programmatic navigation cannot loop back into this handler.
+  useEffect(() => {
+    const onPopState = () => applyRouteRef.current(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Deep link on first load: only after the data has loaded, so
+  // findPageBySlug sees the real pages and does not synthesize a transient
+  // page for a real page that simply hasn't loaded yet.
+  const initialRouteAppliedRef = useRef(false);
+  useEffect(() => {
+    if (!loading && !initialRouteAppliedRef.current) {
+      initialRouteAppliedRef.current = true;
+      applyRouteRef.current(window.location.pathname);
+    }
+  }, [loading]);
 
   const handleFeatureItemClick = (cardTitle: string, item: FeatureCardItem) => {
     const rawSlug = item.url ? item.url.replace(/^#/, '') : '';
@@ -285,7 +449,9 @@ export default function App() {
         return;
       }
       setHiddenPageNotice(null);
+      setCurrentPageSlug('student-roster');
       setViewMode('students');
+      setUrl('student-roster');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -301,37 +467,12 @@ export default function App() {
       setAdminPreviewSlug(null);
       setCurrentPageSlug(matchedPage.slug);
       setViewMode('page');
+      setUrl(matchedPage.slug);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       // Synthesize a rich dynamic page on the fly so no link ever feels empty or broken!
-      const synthesizedPage: CustomPage = {
-        id: `page-${rawSlug || Date.now()}`,
-        slug: rawSlug || `service-${Date.now()}`,
-        title: item.label,
-        subtitle: `${cardTitle} সংক্রান্ত বিস্তারিত তথ্যাবলী ও সেবা`,
-        category: cardTitle,
-        featuredImage: settings.heroImageUrl,
-        content: `রাজশাহী কোর্ট কলেজের "${cardTitle}" সেবার আওতাভুক্ত "${item.label}" বিভাগের পূর্ণাঙ্গ বিবরণী।\n\nশিক্ষার্থীদের পাঠদান, ভর্তি, পরীক্ষা ও একাডেমিক তথ্যাদি নিশ্চিত করার লক্ষ্যে এই বিভাগটি পরিচালিত হয়। যে কোনো প্রয়োজনে কলেজ অফিসে সরাসরি যোগাযোগ করার পরামর্শ দেওয়া হলো।`,
-        table: {
-          caption: `${item.label} তথ্য বিবরণী ও সময়সূচি`,
-          headers: ['বিবরণ', 'সময় / স্থান', 'দায়িত্বপ্রাপ্ত কর্মকর্তা'],
-          rows: [
-            ['সেবা প্রদান', 'সকাল ১০:০০ - বিকাল ৩:০০', 'সংশ্লিষ্ট শাখা প্রধান'],
-            ['আবেদন প্রক্রিয়া', 'অনলাইন ও অফলাইন উভয় মাধ্যমে', 'অফিস সহকারী'],
-            ['সেবা নিষ্পত্তির সময়', '১ থেকে ৩ কার্যদিবস', 'প্রশাসনিক কর্মকর্তা']
-          ]
-        },
-        documents: [
-          { 
-            title: `${item.label} সংক্রান্ত প্রয়োজনীয় ফরম ও নির্দেশিকা (PDF)`, 
-            fileUrl: 'https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs/view?usp=sharing', 
-            size: '580 KB', 
-            date: '২০২৬-১১-০১' 
-          }
-        ],
-        updatedAt: new Date().toISOString()
-      };
-      
+      const synthesizedPage = buildSynthesizedPage(rawSlug, cardTitle, item.label);
+
       // Open as a TRANSIENT page only — never prepend to the pages list,
       // so repeated clicks on the same item cannot grow the Pages count.
       // Reuse the existing transient copy for the same slug.
@@ -340,6 +481,7 @@ export default function App() {
       }
       setCurrentPageSlug(synthesizedPage.slug);
       setViewMode('page');
+      setUrl(synthesizedPage.slug);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -347,15 +489,19 @@ export default function App() {
   const handleNavigate = (sectionOrSlug: string) => {
     switch (sectionOrSlug) {
       case 'home':
-        setViewMode('home');
-        setCurrentPageSlug(null);
+        // Back to home: address bar goes back to /test/.
+        goHome();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         break;
       case 'notices':
+        // Notices open a modal only — the page URL must not change.
         setIsAllNoticesOpen(true);
         break;
       case 'gallery':
         setViewMode('gallery');
+        setCurrentPageSlug(null);
+        setNotFoundSlug(null);
+        setUrl('gallery');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         break;
       case 'students':
@@ -446,10 +592,7 @@ export default function App() {
               <GalleryPortal
                 photos={galleryPhotos}
                 videos={videos}
-                onBack={() => {
-                  setViewMode('home');
-                  setCurrentPageSlug(null);
-                }}
+                onBack={() => goHome()}
               />
             ) : (currentPageSlug === 'contact' || currentPageSlug === 'office-contact') ? (
               /* Dedicated Contact & Helpdesk Page with Editable Table & Inquiry Form */
@@ -457,10 +600,7 @@ export default function App() {
                 settings={settings}
                 page={currentPage}
                 isLoggedIn={isAdminLoggedIn}
-                onBack={() => {
-                  setViewMode('home');
-                  setCurrentPageSlug(null);
-                }}
+                onBack={() => goHome()}
                 onEditPage={(p) => {
                   setEditPageSlugInAdmin(p.slug);
                   setIsAdminOpen(true);
@@ -482,10 +622,7 @@ export default function App() {
                 routines={routines}
                 supplements={supplements}
                 assignments={assignments}
-                onBack={() => {
-                  setViewMode('home');
-                  setCurrentPageSlug(null);
-                }}
+                onBack={() => goHome()}
                 onOpenAdmin={() => {
                   setEditPageSlugInAdmin(currentPageSlug || 'student-roster');
                   setIsAdminOpen(true);
@@ -507,6 +644,15 @@ export default function App() {
                 }}
                 standalone
               />
+            ) : viewMode === 'not-found' ? (
+              /* Designed in-app 404 for an unknown clean URL — the address
+                 bar keeps the requested URL. */
+              <NotFoundPage
+                slug={notFoundSlug || currentPageSlug || ''}
+                pages={pages}
+                onHome={() => goHome()}
+                onNavigate={handleNavigateToSlug}
+              />
             ) : currentPage ? (
               /* Dedicated Full Dynamic Page View (with 'পেজ এডিট করুন' gated by isLoggedIn) */
               /* A hidden page never renders its content for visitors — only
@@ -520,11 +666,7 @@ export default function App() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => {
-                      setViewMode('home');
-                      setCurrentPageSlug(null);
-                      setAdminPreviewSlug(null);
-                    }}
+                    onClick={() => goHome()}
                     className="mt-4 px-4 py-2 bg-[var(--theme-primary)] hover:opacity-90 text-white rounded-lg text-xs font-bold cursor-pointer"
                   >
                     ← হোমে ফিরে যান
@@ -534,11 +676,7 @@ export default function App() {
                 <DynamicPageView
                   page={currentPage}
                   isLoggedIn={isAdminLoggedIn}
-                  onBack={() => {
-                    setViewMode('home');
-                    setCurrentPageSlug(null);
-                    setAdminPreviewSlug(null);
-                  }}
+                  onBack={() => goHome()}
                   onEditPage={(p) => {
                     setEditPageSlugInAdmin(p.slug);
                     setIsAdminOpen(true);

@@ -15,6 +15,26 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Runs before the app bundle: restore a deep link saved by
+      // public/404.html, and normalize legacy hash URLs (#/slug) to clean
+      // URLs — so the app reads the correct pathname on first load.
+      (function () {
+        try {
+          var seg = location.pathname.split('/').filter(Boolean)[0] || '';
+          var base = seg ? '/' + seg + '/' : '/';
+          if (location.hash && location.hash.length > 1) {
+            var h = location.hash.replace(/^#\/?/, '');
+            if (h) { history.replaceState(null, '', base + decodeURIComponent(h)); return; }
+          }
+          var saved = sessionStorage.getItem('rcc_redirect_path');
+          if (saved) {
+            sessionStorage.removeItem('rcc_redirect_path');
+            if (saved !== location.pathname) history.replaceState(null, '', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
