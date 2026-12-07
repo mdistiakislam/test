@@ -16,14 +16,30 @@ import {
   BellRing,
   Play
 } from 'lucide-react';
-import { FeatureCard, FeatureCardItem } from '../types';
+import { FeatureCard, FeatureCardItem, CustomPage } from '../types';
 
 interface FeatureGridProps {
   cards: FeatureCard[];
+  // Pages list (for visibility): items whose slug resolves to a hidden
+  // page (isVisible === false) are not shown at all.
+  pages?: CustomPage[];
   onSelectItem: (cardTitle: string, item: FeatureCardItem) => void;
 }
 
-export const FeatureGrid: React.FC<FeatureGridProps> = ({ cards, onSelectItem }) => {
+export const FeatureGrid: React.FC<FeatureGridProps> = ({ cards, pages = [], onSelectItem }) => {
+  // Hide items that link to a hidden page; hide a card entirely when it
+  // loses all of its items (e.g. a card whose every item is hidden).
+  const visibleCards = cards
+    .map((card) => ({
+      ...card,
+      items: card.items.filter((item) => {
+        const slug = item.url ? item.url.replace(/^#/, '') : '';
+        if (!slug) return true;
+        const page = pages.find((p) => p.slug === slug || p.id === slug);
+        return !(page && page.isVisible === false);
+      })
+    }))
+    .filter((card) => card.items.length > 0);
   // Map icon names to Lucide icons with customized colors and backgrounds
   const getIconData = (slug: string, iconName: string) => {
     switch (slug) {
@@ -113,7 +129,7 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({ cards, onSelectItem })
   return (
     <div className="w-full mb-8">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {cards.map((card) => {
+        {visibleCards.map((card) => {
           const { icon, bg } = getIconData(card.slug, card.icon);
           return (
             <div

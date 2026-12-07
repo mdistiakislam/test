@@ -73,6 +73,65 @@ function setLocal<T>(key: string, value: T): void {
   }
 }
 
+// ================= Merge-over-defaults + deleted-item guard =================
+// Bug fix (admin edit made all other sections disappear): several list
+// fetchers used to return ONLY the Firestore docs and overwrite the local
+// cache with that short list, so defaults that were never saved to
+// Firestore vanished after any refresh. Now Firestore docs are merged
+// OVER the built-in defaults (Firestore wins per item, unsaved defaults
+// stay). Ids the admin deliberately deleted are recorded in localStorage
+// so a merge never resurrects them.
+const DELETED_PREFIX = 'rcc_deleted_';
+
+function getDeletedIds(key: string): string[] {
+  try {
+    const raw = localStorage.getItem(DELETED_PREFIX + key);
+    return raw ? (JSON.parse(raw) as string[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordDeletedId(key: string, id: string): void {
+  try {
+    const ids = new Set(getDeletedIds(key));
+    if (id) ids.add(id);
+    localStorage.setItem(DELETED_PREFIX + key, JSON.stringify([...ids]));
+  } catch (e) {
+    console.error('Deleted-ids write failed', e);
+  }
+}
+
+function mergeWithDefaults<T extends { id: string }>(defaults: T[], remote: T[], deletedKey?: string): T[] {
+  const deleted = new Set(deletedKey ? getDeletedIds(deletedKey) : []);
+  const byId = new Map(remote.filter(r => !deleted.has(r.id)).map(r => [r.id, r] as [string, T]));
+  const merged = defaults.filter(d => !deleted.has(d.id)).map(d => byId.get(d.id) ?? d);
+  for (const r of remote) {
+    if (!deleted.has(r.id) && !merged.some(m => m.id === r.id)) merged.push(r);
+  }
+  return merged;
+}
+
+// Pages are matched by id OR slug (Firestore docs are stored under
+// page.id, which is not always the same as the slug).
+function mergePagesWithDefaults(defaults: CustomPage[], remote: CustomPage[]): CustomPage[] {
+  const deleted = new Set(getDeletedIds('pages'));
+  const byKey = new Map<string, CustomPage>();
+  for (const r of remote) {
+    if (deleted.has(r.id) || (r.slug && deleted.has(r.slug))) continue;
+    byKey.set(r.id, r);
+    if (r.slug) byKey.set('slug:' + r.slug, r);
+  }
+  const merged = defaults
+    .filter(d => !deleted.has(d.id) && !deleted.has(d.slug))
+    .map(d => byKey.get(d.id) ?? (d.slug ? byKey.get('slug:' + d.slug) : undefined) ?? d);
+  for (const r of remote) {
+    if (deleted.has(r.id) || (r.slug && deleted.has(r.slug))) continue;
+    if (!merged.some(m => m.id === r.id || (r.slug && m.slug === r.slug))) merged.push(r);
+  }
+  return merged;
+}
+
 // ================= Site Settings =================
 export async function fetchSiteSettings(): Promise<SiteSettings> {
   const path = 'site_settings/general';
@@ -81,13 +140,16 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
     const snap = await getDoc(docRef);
     if (snap.exists()) {
       const data = snap.data() as SiteSettings;
-      setLocal('settings', data);
-      return data;
+      // Merge over defaults so a settings doc saved before a new field
+      // (e.g. loginInstruction) existed does not drop that field.
+      const merged: SiteSettings = { ...defaultSiteSettings, ...data };
+      setLocal('settings', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Firestore fetch settings failed, using cache/defaults:', err);
   }
-  return getLocal<SiteSettings>('settings', defaultSiteSettings);
+  return { ...defaultSiteSettings, ...getLocal<SiteSettings>('settings', defaultSiteSettings) };
 }
 
 export async function saveSiteSettings(settings: SiteSettings): Promise<void> {
@@ -113,13 +175,14 @@ export async function fetchNotices(): Promise<NoticeItem[]> {
       snap.forEach(d => {
         list.push({ id: d.id, ...(d.data() as Omit<NoticeItem, 'id'>) });
       });
-      setLocal('notices', list);
-      return list;
+      const merged = mergeWithDefaults(defaultNotices, list, 'notices');
+      setLocal('notices', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Firestore fetch notices failed, using cache/defaults:', err);
   }
-  return getLocal<NoticeItem[]>('notices', defaultNotices);
+  return mergeWithDefaults(defaultNotices, getLocal<NoticeItem[]>('notices', []), 'notices');
 }
 
 export async function saveNotice(notice: NoticeItem): Promise<void> {
@@ -143,6 +206,7 @@ export async function saveNotice(notice: NoticeItem): Promise<void> {
 }
 
 export async function deleteNoticeById(id: string): Promise<void> {
+  recordDeletedId('notices', id);
   const current = getLocal<NoticeItem[]>('notices', defaultNotices);
   const updated = current.filter(n => n.id !== id);
   setLocal('notices', updated);
@@ -166,13 +230,14 @@ export async function fetchGoverningPersons(): Promise<GoverningPerson[]> {
         list.push({ id: d.id, ...(d.data() as Omit<GoverningPerson, 'id'>) });
       });
       list.sort((a, b) => a.order - b.order);
-      setLocal('governing_body', list);
-      return list;
+      const merged = mergeWithDefaults(defaultGoverningPersons, list, 'governing_body');
+      setLocal('governing_body', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Firestore fetch leadership failed, using cache/defaults:', err);
   }
-  return getLocal<GoverningPerson[]>('governing_body', defaultGoverningPersons);
+  return mergeWithDefaults(defaultGoverningPersons, getLocal<GoverningPerson[]>('governing_body', []), 'governing_body');
 }
 
 export async function saveGoverningPerson(person: GoverningPerson): Promise<void> {
@@ -196,6 +261,7 @@ export async function saveGoverningPerson(person: GoverningPerson): Promise<void
 }
 
 export async function deleteGoverningPersonById(id: string): Promise<void> {
+  recordDeletedId('governing_body', id);
   const current = getLocal<GoverningPerson[]>('governing_body', defaultGoverningPersons);
   setLocal('governing_body', current.filter(p => p.id !== id));
   try {
@@ -282,13 +348,14 @@ export async function fetchVideos(): Promise<VideoItem[]> {
         list.push({ id: d.id, ...(d.data() as Omit<VideoItem, 'id'>) });
       });
       list.sort((a, b) => a.order - b.order);
-      setLocal('videos', list);
-      return list;
+      const merged = mergeWithDefaults(defaultVideos, list, 'videos');
+      setLocal('videos', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Firestore fetch videos failed:', err);
   }
-  return getLocal<VideoItem[]>('videos', defaultVideos);
+  return mergeWithDefaults(defaultVideos, getLocal<VideoItem[]>('videos', []), 'videos');
 }
 
 export async function saveVideo(video: VideoItem): Promise<void> {
@@ -312,6 +379,7 @@ export async function saveVideo(video: VideoItem): Promise<void> {
 }
 
 export async function deleteVideoById(id: string): Promise<void> {
+  recordDeletedId('videos', id);
   const current = getLocal<VideoItem[]>('videos', defaultVideos);
   setLocal('videos', current.filter(v => v.id !== id));
   try {
@@ -332,13 +400,14 @@ export async function fetchImportantLinks(): Promise<ImportantLink[]> {
         list.push({ id: d.id, ...(d.data() as Omit<ImportantLink, 'id'>) });
       });
       list.sort((a, b) => a.order - b.order);
-      setLocal('important_links', list);
-      return list;
+      const merged = mergeWithDefaults(defaultImportantLinks, list, 'important_links');
+      setLocal('important_links', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Firestore fetch links failed:', err);
   }
-  return getLocal<ImportantLink[]>('important_links', defaultImportantLinks);
+  return mergeWithDefaults(defaultImportantLinks, getLocal<ImportantLink[]>('important_links', []), 'important_links');
 }
 
 export async function saveImportantLink(link: ImportantLink): Promise<void> {
@@ -362,6 +431,7 @@ export async function saveImportantLink(link: ImportantLink): Promise<void> {
 }
 
 export async function deleteImportantLinkById(id: string): Promise<void> {
+  recordDeletedId('important_links', id);
   const current = getLocal<ImportantLink[]>('important_links', defaultImportantLinks);
   setLocal('important_links', current.filter(l => l.id !== id));
   try {
@@ -436,16 +506,24 @@ export async function fetchCustomPages(): Promise<CustomPage[]> {
       snap.forEach(d => {
         list.push(normalizePageFromFirestore({ id: d.id, ...d.data() }));
       });
-      setLocal('pages', list);
-      return list;
+      const merged = mergePagesWithDefaults(defaultPages, list);
+      setLocal('pages', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Firestore fetch pages failed:', err);
   }
-  return getLocal<CustomPage[]>('pages', defaultPages).map(normalizePageFromFirestore);
+  return mergePagesWithDefaults(defaultPages, getLocal<CustomPage[]>('pages', []).map(normalizePageFromFirestore));
 }
 
 export async function saveCustomPage(page: CustomPage): Promise<void> {
+  // Re-saving a page un-deletes it (e.g. admin recreates a deleted page).
+  try {
+    const ids = new Set(getDeletedIds('pages'));
+    ids.delete(page.id);
+    if (page.slug) ids.delete(page.slug);
+    localStorage.setItem(DELETED_PREFIX + 'pages', JSON.stringify([...ids]));
+  } catch { /* ignore */ }
   const current = getLocal<CustomPage[]>('pages', defaultPages);
   const existingIdx = current.findIndex(p => p.id === page.id || p.slug === page.slug);
   let updated: CustomPage[];
@@ -471,6 +549,10 @@ export async function saveCustomPage(page: CustomPage): Promise<void> {
 
 export async function deleteCustomPage(id: string): Promise<void> {
   const current = getLocal<CustomPage[]>('pages', defaultPages);
+  const doomed = current.find(p => p.id === id || p.slug === id);
+  recordDeletedId('pages', id);
+  if (doomed?.slug) recordDeletedId('pages', doomed.slug);
+  if (doomed?.id) recordDeletedId('pages', doomed.id);
   const updated = current.filter(p => p.id !== id && p.slug !== id);
   setLocal('pages', updated);
 
@@ -491,13 +573,14 @@ export async function fetchSliders(): Promise<SliderItem[]> {
       const list: SliderItem[] = [];
       snap.forEach(d => list.push({ id: d.id, ...(d.data() as Omit<SliderItem, 'id'>) }));
       list.sort((a, b) => a.order - b.order);
-      setLocal('sliders', list);
-      return list;
+      const merged = mergeWithDefaults(defaultSliders, list, 'sliders');
+      setLocal('sliders', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Firestore fetch sliders failed:', err);
   }
-  return getLocal<SliderItem[]>('sliders', defaultSliders);
+  return mergeWithDefaults(defaultSliders, getLocal<SliderItem[]>('sliders', []), 'sliders');
 }
 
 export async function saveSlider(slider: SliderItem): Promise<void> {
@@ -519,6 +602,7 @@ export async function saveSlider(slider: SliderItem): Promise<void> {
 }
 
 export async function deleteSlider(id: string): Promise<void> {
+  recordDeletedId('sliders', id);
   const current = getLocal<SliderItem[]>('sliders', defaultSliders);
   const updated = current.filter(s => s.id !== id);
   setLocal('sliders', updated);
@@ -537,13 +621,14 @@ export async function fetchStudents(): Promise<StudentRecord[]> {
     if (!snap.empty) {
       const list: StudentRecord[] = [];
       snap.forEach(d => list.push({ id: d.id, ...(d.data() as Omit<StudentRecord, 'id'>) }));
-      setLocal('students', list);
-      return list;
+      const merged = mergeWithDefaults(defaultStudents, list, 'students');
+      setLocal('students', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Firestore fetch students failed:', err);
   }
-  return getLocal<StudentRecord[]>('students', defaultStudents);
+  return mergeWithDefaults(defaultStudents, getLocal<StudentRecord[]>('students', []), 'students');
 }
 
 export async function saveStudent(student: StudentRecord): Promise<void> {
@@ -565,6 +650,7 @@ export async function saveStudent(student: StudentRecord): Promise<void> {
 }
 
 export async function deleteStudent(id: string): Promise<void> {
+  recordDeletedId('students', id);
   const current = getLocal<StudentRecord[]>('students', defaultStudents);
   const updated = current.filter(s => s.id !== id);
   setLocal('students', updated);
@@ -583,13 +669,14 @@ export async function fetchGalleryPhotos(): Promise<GalleryPhoto[]> {
     if (!snap.empty) {
       const list: GalleryPhoto[] = [];
       snap.forEach(d => list.push({ id: d.id, ...(d.data() as Omit<GalleryPhoto, 'id'>) }));
-      setLocal('gallery_photos', list);
-      return list;
+      const merged = mergeWithDefaults(defaultGalleryPhotos, list, 'gallery_photos');
+      setLocal('gallery_photos', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Firestore fetch gallery failed:', err);
   }
-  return getLocal<GalleryPhoto[]>('gallery_photos', defaultGalleryPhotos);
+  return mergeWithDefaults(defaultGalleryPhotos, getLocal<GalleryPhoto[]>('gallery_photos', []), 'gallery_photos');
 }
 
 export async function saveGalleryPhoto(photo: GalleryPhoto): Promise<void> {
@@ -611,6 +698,7 @@ export async function saveGalleryPhoto(photo: GalleryPhoto): Promise<void> {
 }
 
 export async function deleteGalleryPhoto(id: string): Promise<void> {
+  recordDeletedId('gallery_photos', id);
   const current = getLocal<GalleryPhoto[]>('gallery_photos', defaultGalleryPhotos);
   const updated = current.filter(p => p.id !== id);
   setLocal('gallery_photos', updated);
@@ -1194,13 +1282,14 @@ export async function fetchMeritoriousStudents(): Promise<MeritoriousStudent[]> 
     const snap = await getDocs(collection(db, 'meritorious_students'));
     if (!snap.empty) {
       const items = snap.docs.map(d => ({ ...d.data(), id: d.id } as MeritoriousStudent));
-      setLocal('meritorious_students', items);
-      return items;
+      const merged = mergeWithDefaults(defaultMeritoriousStudents, items, 'meritorious_students');
+      setLocal('meritorious_students', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Fallback local meritorious students', err);
   }
-  return getLocal<MeritoriousStudent[]>('meritorious_students', defaultMeritoriousStudents);
+  return mergeWithDefaults(defaultMeritoriousStudents, getLocal<MeritoriousStudent[]>('meritorious_students', []), 'meritorious_students');
 }
 
 export async function saveMeritoriousStudent(student: MeritoriousStudent): Promise<void> {
@@ -1218,6 +1307,7 @@ export async function saveMeritoriousStudent(student: MeritoriousStudent): Promi
 }
 
 export async function deleteMeritoriousStudent(id: string): Promise<void> {
+  recordDeletedId('meritorious_students', id);
   const current = getLocal<MeritoriousStudent[]>('meritorious_students', defaultMeritoriousStudents);
   setLocal('meritorious_students', current.filter(s => s.id !== id));
   try {
@@ -1233,13 +1323,14 @@ export async function fetchStudentRoutines(): Promise<StudentRoutine[]> {
     const snap = await getDocs(collection(db, 'student_routines'));
     if (!snap.empty) {
       const items = snap.docs.map(d => ({ ...d.data(), id: d.id } as StudentRoutine));
-      setLocal('student_routines', items);
-      return items;
+      const merged = mergeWithDefaults<StudentRoutine>(defaultStudentRoutines as StudentRoutine[], items, 'student_routines');
+      setLocal('student_routines', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Fallback local student routines', err);
   }
-  return getLocal<StudentRoutine[]>('student_routines', defaultStudentRoutines);
+  return mergeWithDefaults<StudentRoutine>(defaultStudentRoutines as StudentRoutine[], getLocal<StudentRoutine[]>('student_routines', []), 'student_routines');
 }
 
 export async function saveStudentRoutine(routine: StudentRoutine): Promise<void> {
@@ -1256,6 +1347,7 @@ export async function saveStudentRoutine(routine: StudentRoutine): Promise<void>
 }
 
 export async function deleteStudentRoutine(id: string): Promise<void> {
+  recordDeletedId('student_routines', id);
   const current = getLocal<StudentRoutine[]>('student_routines', defaultStudentRoutines);
   setLocal('student_routines', current.filter(r => r.id !== id));
   try {
@@ -1271,13 +1363,14 @@ export async function fetchStudentSupplements(): Promise<StudentSupplement[]> {
     const snap = await getDocs(collection(db, 'student_supplements'));
     if (!snap.empty) {
       const items = snap.docs.map(d => ({ ...d.data(), id: d.id } as StudentSupplement));
-      setLocal('student_supplements', items);
-      return items;
+      const merged = mergeWithDefaults<StudentSupplement>(defaultStudentSupplements as StudentSupplement[], items, 'student_supplements');
+      setLocal('student_supplements', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Fallback local supplements', err);
   }
-  return getLocal<StudentSupplement[]>('student_supplements', defaultStudentSupplements);
+  return mergeWithDefaults<StudentSupplement>(defaultStudentSupplements as StudentSupplement[], getLocal<StudentSupplement[]>('student_supplements', []), 'student_supplements');
 }
 
 export async function saveStudentSupplement(sup: StudentSupplement): Promise<void> {
@@ -1294,6 +1387,7 @@ export async function saveStudentSupplement(sup: StudentSupplement): Promise<voi
 }
 
 export async function deleteStudentSupplement(id: string): Promise<void> {
+  recordDeletedId('student_supplements', id);
   const current = getLocal<StudentSupplement[]>('student_supplements', defaultStudentSupplements);
   setLocal('student_supplements', current.filter(s => s.id !== id));
   try {
@@ -1309,13 +1403,14 @@ export async function fetchStudentAssignments(): Promise<StudentAssignment[]> {
     const snap = await getDocs(collection(db, 'student_assignments'));
     if (!snap.empty) {
       const items = snap.docs.map(d => ({ ...d.data(), id: d.id } as StudentAssignment));
-      setLocal('student_assignments', items);
-      return items;
+      const merged = mergeWithDefaults<StudentAssignment>(defaultStudentAssignments as StudentAssignment[], items, 'student_assignments');
+      setLocal('student_assignments', merged);
+      return merged;
     }
   } catch (err) {
     console.warn('Fallback local assignments', err);
   }
-  return getLocal<StudentAssignment[]>('student_assignments', defaultStudentAssignments);
+  return mergeWithDefaults<StudentAssignment>(defaultStudentAssignments as StudentAssignment[], getLocal<StudentAssignment[]>('student_assignments', []), 'student_assignments');
 }
 
 export async function saveStudentAssignment(asg: StudentAssignment): Promise<void> {
@@ -1332,6 +1427,7 @@ export async function saveStudentAssignment(asg: StudentAssignment): Promise<voi
 }
 
 export async function deleteStudentAssignment(id: string): Promise<void> {
+  recordDeletedId('student_assignments', id);
   const current = getLocal<StudentAssignment[]>('student_assignments', defaultStudentAssignments);
   setLocal('student_assignments', current.filter(a => a.id !== id));
   try {

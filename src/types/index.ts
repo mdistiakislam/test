@@ -26,6 +26,9 @@ export interface SiteSettings {
   copyrightBn?: string;
   updatedAt?: string;
   customFields?: CustomSettingField[];
+  // Admin-editable instruction shown on the login panel (never credentials).
+  // Empty = nothing shown on the login panel.
+  loginInstruction?: string;
 }
 
 export interface NoticeItem {

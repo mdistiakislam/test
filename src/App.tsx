@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   fetchSiteSettings, 
   fetchNotices, 
@@ -83,7 +83,7 @@ import {
   NationalFlagModal 
 } from './components/Modals';
 import { AdminDashboard } from './admin/AdminDashboard';
-import { Lock } from 'lucide-react';
+import { Lock, EyeOff } from 'lucide-react';
 
 export default function App() {
   // Main Data States
@@ -118,6 +118,12 @@ export default function App() {
   const [editPageSlugInAdmin, setEditPageSlugInAdmin] = useState<string | null>(null);
 
   // Modals States
+  // Hidden-page notice shown to visitors when they try to open a page the
+  // admin hid (isVisible === false). Admin preview bypasses the block.
+  const [hiddenPageNotice, setHiddenPageNotice] = useState<string | null>(null);
+  const [adminPreviewSlug, setAdminPreviewSlug] = useState<string | null>(null);
+  const adminPreviewSlugRef = useRef<string | null>(null);
+
   const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
   const [isAllNoticesOpen, setIsAllNoticesOpen] = useState(false);
   const [selectedPerson, setSelectedPerson] = useState<GoverningPerson | null>(null);
@@ -218,8 +224,31 @@ export default function App() {
     return null;
   };
 
-  const handleNavigateToSlug = (slug: string) => {
+  // A page is hidden when it exists and isVisible === false. Hidden pages
+  // must not open for visitors from any menu, card or link.
+  const isHiddenPage = (slug: string): CustomPage | null => {
+    const page = findPageBySlug(slug.replace(/^#/, ''));
+    return page && page.isVisible === false ? page : null;
+  };
+
+  const showHiddenNotice = (page: CustomPage) => {
+    setHiddenPageNotice(`"${page.title}" পেজটি বর্তমানে লুকানো আছে। অ্যাডমিন প্যানেল থেকে পেজটি দৃশ্যমান করলে আবার দেখা যাবে।`);
+  };
+
+  const handleNavigateToSlug = (slug: string, adminPreview = false) => {
     const cleanSlug = slug.replace(/^#/, '');
+    // One-shot admin preview bypass (set by onNavigateToPage below).
+    const isPreview = adminPreview || adminPreviewSlugRef.current === cleanSlug;
+    if (!isPreview) {
+      const hidden = isHiddenPage(cleanSlug);
+      if (hidden) {
+        showHiddenNotice(hidden);
+        return;
+      }
+    }
+    adminPreviewSlugRef.current = null;
+    setAdminPreviewSlug(isPreview ? cleanSlug : null);
+    setHiddenPageNotice(null);
     setCurrentPageSlug(cleanSlug);
     setViewMode('page');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -227,9 +256,15 @@ export default function App() {
 
   const handleFeatureItemClick = (cardTitle: string, item: FeatureCardItem) => {
     const rawSlug = item.url ? item.url.replace(/^#/, '') : '';
-    
+
     // Check if it should route to students portal
     if (rawSlug === 'students' || rawSlug === 'student-database' || item.label.includes('স্টুডেন্ট ডাটাবেজ')) {
+      const hidden = isHiddenPage('student-roster');
+      if (hidden) {
+        showHiddenNotice(hidden);
+        return;
+      }
+      setHiddenPageNotice(null);
       setViewMode('students');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -238,6 +273,12 @@ export default function App() {
     const matchedPage = findPageBySlug(rawSlug);
 
     if (matchedPage) {
+      if (matchedPage.isVisible === false) {
+        showHiddenNotice(matchedPage);
+        return;
+      }
+      setHiddenPageNotice(null);
+      setAdminPreviewSlug(null);
       setCurrentPageSlug(matchedPage.slug);
       setViewMode('page');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -338,6 +379,21 @@ export default function App() {
 
       {/* Main Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-4 py-4">
+        {/* Hidden-page notice for visitors */}
+        {hiddenPageNotice && (
+          <div className="mb-4 p-3.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm flex items-start gap-2.5 shadow-xs">
+            <EyeOff className="w-4 h-4 mt-0.5 shrink-0 text-amber-700" />
+            <span className="flex-1 font-medium">{hiddenPageNotice}</span>
+            <button
+              type="button"
+              onClick={() => setHiddenPageNotice(null)}
+              className="shrink-0 px-2 py-0.5 rounded bg-white border border-amber-300 text-amber-800 font-bold text-xs hover:bg-amber-100 cursor-pointer"
+              aria-label="বন্ধ করুন"
+            >
+              ✕
+            </button>
+          </div>
+        )}
         {/* Latest Notices Scrolling One-by-One Ticker & Campus Photo Banner */}
         <MarqueeNews
           settings={settings}
@@ -383,7 +439,7 @@ export default function App() {
               currentPageSlug === 'student-assignments' ||
               currentPageSlug === 'online-results' ||
               viewMode === 'students'
-            ) ? (
+            ) && !(currentPage && currentPage.isVisible === false && adminPreviewSlug !== currentPage.slug) ? (
               /* Dedicated Individual Student Sub-Pages */
               <StudentPortal
                 students={students}
@@ -419,18 +475,42 @@ export default function App() {
               />
             ) : currentPage ? (
               /* Dedicated Full Dynamic Page View (with 'পেজ এডিট করুন' gated by isLoggedIn) */
-              <DynamicPageView
-                page={currentPage}
-                isLoggedIn={isAdminLoggedIn}
-                onBack={() => {
-                  setViewMode('home');
-                  setCurrentPageSlug(null);
-                }}
-                onEditPage={(p) => {
-                  setEditPageSlugInAdmin(p.slug);
-                  setIsAdminOpen(true);
-                }}
-              />
+              /* A hidden page never renders its content for visitors — only
+                 an admin preview (via "ওয়েবসাইটে দেখুন") may open it. */
+              currentPage.isVisible === false && adminPreviewSlug !== currentPage.slug ? (
+                <div className="w-full bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden mb-8 p-8 text-center">
+                  <EyeOff className="w-10 h-10 mx-auto text-amber-600 mb-3" />
+                  <h2 className="text-base sm:text-lg font-bold text-gray-900 font-serif">এই পেজটি বর্তমানে লুকানো আছে</h2>
+                  <p className="text-xs sm:text-sm text-gray-600 mt-2">
+                    "{currentPage.title}" পেজটি অ্যাডমিন প্যানেল থেকে লুকানো হয়েছে। পেজটি দৃশ্যমান করা হলে আবার দেখা যাবে।
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setViewMode('home');
+                      setCurrentPageSlug(null);
+                      setAdminPreviewSlug(null);
+                    }}
+                    className="mt-4 px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-xs font-bold cursor-pointer"
+                  >
+                    ← হোমে ফিরে যান
+                  </button>
+                </div>
+              ) : (
+                <DynamicPageView
+                  page={currentPage}
+                  isLoggedIn={isAdminLoggedIn}
+                  onBack={() => {
+                    setViewMode('home');
+                    setCurrentPageSlug(null);
+                    setAdminPreviewSlug(null);
+                  }}
+                  onEditPage={(p) => {
+                    setEditPageSlugInAdmin(p.slug);
+                    setIsAdminOpen(true);
+                  }}
+                />
+              )
             ) : (
               /* Home Page Screen Matching the User's Screenshot */
               <>
@@ -444,6 +524,7 @@ export default function App() {
                 {/* 15 Feature Cards (Each Item Links Directly to its Dedicated Page!) */}
                 <FeatureGrid
                   cards={featureCards}
+                  pages={pages}
                   onSelectItem={handleFeatureItemClick}
                 />
 
@@ -565,7 +646,10 @@ export default function App() {
             refreshAuthStatus();
           }}
           onNavigateToPage={(slug) => {
-            handleNavigateToSlug(slug);
+            // Admin "ওয়েবসাইটে দেখুন" preview: open even a hidden page,
+            // once, for this admin only.
+            adminPreviewSlugRef.current = slug.replace(/^#/, '');
+            handleNavigateToSlug(slug, true);
             setIsAdminOpen(false);
           }}
         />

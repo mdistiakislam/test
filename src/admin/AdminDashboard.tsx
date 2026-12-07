@@ -1045,11 +1045,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </button>
                 </div>
 
-                {/* Institutional Note */}
-                <div className="bg-gray-50 p-2.5 rounded border border-gray-200 text-[11px] text-gray-500 text-center space-y-1">
-                  <p>মাস্টার লগইন: <code className="font-mono text-emerald-900 font-bold">dev@mail.com</code> / পাসওয়ার্ড <code className="font-mono text-emerald-900 font-bold">dev@1234</code></p>
-                  <p>মাস্টার অ্যাডমিন ডিফল্ট: ইউজারনেম <code className="font-mono text-emerald-900 font-bold">admin</code> / পাসওয়ার্ড <code className="font-mono text-emerald-900 font-bold">admin123</code></p>
-                </div>
+                {/* Login instruction (admin-editable from Settings — never shows credentials) */}
+                {settings.loginInstruction?.trim() ? (
+                  <div className="bg-emerald-50 p-2.5 rounded border border-emerald-200 text-[11px] text-emerald-900 text-center">
+                    {settings.loginInstruction}
+                  </div>
+                ) : null}
               </form>
             )}
           </div>
@@ -3379,21 +3380,103 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
-                {/* Custom Hotlines Editor */}
+                {/* Custom Hotlines Editor (add / edit / delete — save with "সাইডবার সেটিংস সংরক্ষণ") */}
                 <div className="space-y-2 pt-3 border-t">
-                  <h4 className="font-bold text-gray-800 text-sm">জরুরি হটলাইন নম্বরসমূহ (Emergency Hotlines)</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                    {currentWidgets.customHotlines.map((hotline, idx) => (
-                      <div key={idx} className="p-2 border rounded bg-white flex items-center justify-between">
-                        <div className="flex items-center">
-                          <span className={`px-2 py-0.5 rounded text-white font-mono font-bold text-[10px] ${hotline.color}`}>
-                            {hotline.code}
-                          </span>
-                          <span className="ml-2 font-medium text-gray-800 text-xs">{hotline.title}</span>
-                        </div>
-                      </div>
-                    ))}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h4 className="font-bold text-gray-800 text-sm">জরুরি হটলাইন নম্বরসমূহ (Emergency Hotlines)</h4>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = [...(currentWidgets.customHotlines || []), { id: `hotline-${Date.now()}`, title: '', code: '', color: 'bg-emerald-600' }];
+                        setCurrentWidgets({ ...currentWidgets, customHotlines: updated });
+                      }}
+                      className="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded text-[11px] font-bold flex items-center gap-1.5 self-start cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>নতুন হটলাইন যোগ করুন</span>
+                    </button>
                   </div>
+                  <p className="text-[11px] text-gray-500">
+                    নম্বর, শিরোনাম ও রং এখানেই এডিট করুন। তালিকা থেকে সব মুছে ফেললে ওয়েবসাইটে কোনো হটলাইন দেখাবে না। পরিবর্তন কার্যকর করতে "সাইডবার সেটিংস সংরক্ষণ" বাটনে ক্লিক করুন।
+                  </p>
+                  {(currentWidgets.customHotlines || []).length === 0 ? (
+                    <p className="text-gray-400 text-center py-3 text-xs border border-dashed rounded bg-gray-50">
+                      কোনো হটলাইন যোগ করা হয়নি। উপরের বাটনে ক্লিক করে নতুন হটলাইন যোগ করুন।
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {(currentWidgets.customHotlines || []).map((hotline, idx) => (
+                        <div key={hotline.id || idx} className="p-2.5 border rounded bg-white grid grid-cols-1 sm:grid-cols-[110px_1fr_130px_auto] gap-2 items-center">
+                          <div>
+                            <label className="text-[10px] text-gray-500 block">নম্বর (কোড)</label>
+                            <input
+                              type="text"
+                              value={hotline.code}
+                              onChange={(e) => {
+                                const updated = [...(currentWidgets.customHotlines || [])];
+                                updated[idx] = { ...updated[idx], code: e.target.value };
+                                setCurrentWidgets({ ...currentWidgets, customHotlines: updated });
+                              }}
+                              placeholder="যেমন: ৯৯৯"
+                              className="w-full p-1.5 border rounded bg-white font-mono text-xs font-bold"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] text-gray-500 block">শিরোনাম</label>
+                            <input
+                              type="text"
+                              value={hotline.title}
+                              onChange={(e) => {
+                                const updated = [...(currentWidgets.customHotlines || [])];
+                                updated[idx] = { ...updated[idx], title: e.target.value };
+                                setCurrentWidgets({ ...currentWidgets, customHotlines: updated });
+                              }}
+                              placeholder="যেমন: জরুরি সেবা (পুলিশ/অ্যাম্বুলেন্স)"
+                              className="w-full p-1.5 border rounded bg-white text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] text-gray-500 block">রং</label>
+                            <div className="flex items-center gap-1.5">
+                              <span className={`w-6 h-6 rounded shrink-0 ${hotline.color || 'bg-emerald-600'}`} />
+                              <select
+                                value={hotline.color || 'bg-emerald-600'}
+                                onChange={(e) => {
+                                  const updated = [...(currentWidgets.customHotlines || [])];
+                                  updated[idx] = { ...updated[idx], color: e.target.value };
+                                  setCurrentWidgets({ ...currentWidgets, customHotlines: updated });
+                                }}
+                                className="flex-1 p-1.5 border rounded bg-white text-xs"
+                              >
+                                {['bg-red-600', 'bg-green-700', 'bg-emerald-600', 'bg-teal-700', 'bg-blue-600', 'bg-purple-700', 'bg-pink-600', 'bg-amber-600', 'bg-orange-600', 'bg-slate-700'].map((c) => (
+                                  <option key={c} value={c}>{c.replace('bg-', '').replace('-', ' ')}</option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              requestConfirmation(
+                                'হটলাইন মুছে ফেলবেন?',
+                                `আপনি কি নিশ্চিত যে "${hotline.title || hotline.code || 'এই হটলাইনটি'}" তালিকা থেকে মুছে ফেলতে চান?`,
+                                () => {
+                                  const updated = (currentWidgets.customHotlines || []).filter((_, i) => i !== idx);
+                                  setCurrentWidgets({ ...currentWidgets, customHotlines: updated });
+                                  showStatus('হটলাইন মুছে ফেলা হয়েছে! পরিবর্তন কার্যকর করতে "সাইডবার সেটিংস সংরক্ষণ" বাটনে ক্লিক করুন।');
+                                },
+                                'হ্যাঁ, মুছে ফেলুন'
+                              );
+                            }}
+                            className="p-1.5 border border-red-200 rounded bg-red-50 text-red-600 hover:bg-red-100 justify-self-start sm:justify-self-center cursor-pointer"
+                            title="হটলাইন মুছে ফেলুন"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -4343,6 +4426,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     className="w-full p-2 border rounded font-semibold text-emerald-950"
                   />
                 </div>
+              </div>
+
+              {/* 2b. Login Panel Instruction (editable here, shown on the login panel) */}
+              <div className="p-4 bg-emerald-50/50 rounded-xl border border-emerald-200/70 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="font-bold text-emerald-950 text-xs sm:text-sm">লগইন প্যানেলের নির্দেশনা</h4>
+                    <p className="text-[11px] text-gray-600">
+                      লগইন প্যানেলের নিচে এই লেখাটি দেখাবে। এখানে কোনো ইউজারনেম বা পাসওয়ার্ড লিখবেন না। ফাঁকা রাখলে লগইন প্যানেলে কিছু দেখাবে না।
+                    </p>
+                  </div>
+                  {formDataSettings.loginInstruction?.trim() ? (
+                    <button
+                      type="button"
+                      onClick={() => setFormDataSettings({ ...formDataSettings, loginInstruction: '' })}
+                      className="px-3 py-1.5 bg-white border border-red-300 text-red-700 rounded text-[11px] font-bold hover:bg-red-50 shrink-0 cursor-pointer"
+                    >
+                      নির্দেশনা মুছে ফেলুন
+                    </button>
+                  ) : null}
+                </div>
+                <textarea
+                  rows={3}
+                  value={formDataSettings.loginInstruction || ''}
+                  onChange={(e) => setFormDataSettings({ ...formDataSettings, loginInstruction: e.target.value })}
+                  placeholder="যেমন: কলেজের অনুমোদিত অ্যাডমিনগণ শুধুমাত্র এই প্যানেলে লগইন করতে পারবেন। লগইন সমস্যা হলে কলেজ অফিসে যোগাযোগ করুন।"
+                  className="w-full p-2 border border-gray-300 rounded text-xs bg-white"
+                />
+                <p className="text-[11px] text-gray-500">
+                  সংরক্ষণ করতে উপরের "সকল সেটিংস সংরক্ষণ" বাটনে ক্লিক করুন।
+                </p>
               </div>
 
               {/* 3. DYNAMIC CUSTOM FIELDS BUILDER */}

@@ -18,6 +18,7 @@ export const defaultSiteSettings: SiteSettings = {
   menuLogoUrl: "https://api.iconify.design/lucide:school.svg",
   crestUrl: "https://api.iconify.design/lucide:award.svg",
   copyrightBn: "All rights reserved © 2026, Rajshahi Court College. Design & Development by Md Ishtiak Islam",
+  loginInstruction: "কলেজের অনুমোদিত অ্যাডমিনগণ শুধুমাত্র এই প্যানেলে লগইন করতে পারবেন। লগইন সমস্যা হলে কলেজ অফিসে যোগাযোগ করুন।",
   updatedAt: new Date().toISOString(),
   customFields: [
     { id: "cf-1", title: "EIIN নম্বর", value: "126487", displayLocation: "both" },
