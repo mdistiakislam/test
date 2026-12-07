@@ -1,0 +1,340 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "General settings and content of the institution website",
+      "type": "object",
+      "properties": {
+        "collegeNameBn": { "type": "string", "maxLength": 200 },
+        "collegeNameEn": { "type": "string", "maxLength": 200 },
+        "locationBn": { "type": "string", "maxLength": 300 },
+        "locationEn": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "email": { "type": "string", "maxLength": 100 },
+        "eiin": { "type": "string", "maxLength": 20 },
+        "collegeCode": { "type": "string", "maxLength": 20 },
+        "marqueeText": { "type": "string", "maxLength": 500 },
+        "breakingNews": { "type": "string", "maxLength": 500 },
+        "heroImageUrl": { "type": "string", "maxLength": 1000 },
+        "libraryImageUrl": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["collegeNameBn", "collegeNameEn"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Institutional notices and announcements",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 100 },
+        "publishDate": { "type": "string", "maxLength": 50 },
+        "fileUrl": { "type": "string", "maxLength": 1000 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "isPinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["title", "publishDate"]
+    },
+    "GoverningPerson": {
+      "title": "GoverningPerson",
+      "description": "Governing body leadership, principal, IT consultant and faculty",
+      "type": "object",
+      "properties": {
+        "nameBn": { "type": "string", "maxLength": 150 },
+        "nameEn": { "type": "string", "maxLength": 150 },
+        "designation": { "type": "string", "maxLength": 150 },
+        "role": { "type": "string", "enum": ["president", "principal", "it_consultant", "faculty", "staff"] },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "email": { "type": "string", "maxLength": 100 },
+        "message": { "type": "string", "maxLength": 5000 },
+        "order": { "type": "number" }
+      },
+      "required": ["nameBn", "designation", "role"]
+    },
+    "FeatureCard": {
+      "title": "FeatureCard",
+      "description": "The 14 main college service and information cards",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 150 },
+        "icon": { "type": "string", "maxLength": 100 },
+        "items": { "type": "array" },
+        "order": { "type": "number" }
+      },
+      "required": ["slug", "title", "items"]
+    },
+    "VideoItem": {
+      "title": "VideoItem",
+      "description": "Recent educational and awareness videos",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "youtubeId": { "type": "string", "maxLength": 50 },
+        "channel": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 100 },
+        "order": { "type": "number" }
+      },
+      "required": ["title", "youtubeId"]
+    },
+    "ImportantLink": {
+      "title": "ImportantLink",
+      "description": "Government, board, and emergency links",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 150 },
+        "url": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 100 },
+        "order": { "type": "number" }
+      },
+      "required": ["title", "url"]
+    },
+    "CustomPage": {
+      "title": "CustomPage",
+      "description": "Full dynamic content pages with tables, images, text and attachments",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 100 },
+        "featuredImage": { "type": "string", "maxLength": 1000 },
+        "content": { "type": "string", "maxLength": 20000 },
+        "table": { "type": "object" },
+        "documents": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["slug", "title", "content"]
+    },
+    "SliderItem": {
+      "title": "SliderItem",
+      "description": "Header slider images with text and timer",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "bgImage": { "type": "string", "maxLength": 1000 },
+        "order": { "type": "number" }
+      },
+      "required": ["title", "bgImage"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Student database profile and examination results",
+      "type": "object",
+      "properties": {
+        "roll": { "type": "string", "maxLength": 50 },
+        "reg": { "type": "string", "maxLength": 50 },
+        "name": { "type": "string", "maxLength": 150 },
+        "classGroup": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 100 },
+        "gender": { "type": "string", "enum": ["male", "female"] },
+        "session": { "type": "string", "maxLength": 50 },
+        "gpa": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["roll", "name", "classGroup"]
+    },
+    "MeritoriousStudent": {
+      "title": "MeritoriousStudent",
+      "description": "Honor roll and top achievers by year",
+      "type": "object",
+      "properties": {
+        "year": { "type": "string", "maxLength": 10 },
+        "name": { "type": "string", "maxLength": 150 },
+        "roll": { "type": "string", "maxLength": 50 },
+        "classGroup": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 100 },
+        "achievement": { "type": "string", "maxLength": 200 },
+        "gpa": { "type": "string", "maxLength": 20 },
+        "photoUrl": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["year", "name", "achievement"]
+    },
+    "StudentRoutine": {
+      "title": "StudentRoutine",
+      "description": "Class routines with Google Drive links",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "classGroup": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 100 },
+        "session": { "type": "string", "maxLength": 50 },
+        "driveUrl": { "type": "string", "maxLength": 1000 },
+        "publishDate": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["title", "classGroup", "driveUrl"]
+    },
+    "StudentSupplement": {
+      "title": "StudentSupplement",
+      "description": "Study supplements and lecture notes with Google Drive links",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 150 },
+        "classGroup": { "type": "string", "maxLength": 100 },
+        "driveUrl": { "type": "string", "maxLength": 1000 },
+        "author": { "type": "string", "maxLength": 150 }
+      },
+      "required": ["title", "subject", "driveUrl"]
+    },
+    "StudentAssignment": {
+      "title": "StudentAssignment",
+      "description": "Academic assignments with deadlines and Drive submission links",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 150 },
+        "classGroup": { "type": "string", "maxLength": 100 },
+        "deadline": { "type": "string", "maxLength": 50 },
+        "driveUrl": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["title", "subject", "deadline"]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Campus and institutional photos in gallery",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "date": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["title", "imageUrl"]
+    },
+    "UserRole": {
+      "title": "UserRole",
+      "description": "Role-based access permissions for college staff",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 100 },
+        "username": { "type": "string", "maxLength": 100 },
+        "password": { "type": "string", "maxLength": 100 },
+        "name": { "type": "string", "maxLength": 150 },
+        "role": { "type": "string", "enum": ["super_admin", "editor"] },
+        "permissions": { "type": "array" },
+        "isLocked": { "type": "boolean" },
+        "failedAttempts": { "type": "number" },
+        "lockedAt": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["email", "role"]
+    },
+    "NavMenuItem": {
+      "title": "NavMenuItem",
+      "description": "Reorderable navigation header menu items",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "label": { "type": "string", "maxLength": 100 },
+        "href": { "type": "string", "maxLength": 200 },
+        "order": { "type": "number" },
+        "subItems": { "type": "array" }
+      },
+      "required": ["id", "label", "order"]
+    },
+    "AdminTabItem": {
+      "title": "AdminTabItem",
+      "description": "Reorderable admin tabs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "label": { "type": "string", "maxLength": 100 },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "label", "order"]
+    },
+    "SidebarWidgetSettings": {
+      "title": "SidebarWidgetSettings",
+      "description": "Customizable sidebar widget toggles and hotlines",
+      "type": "object",
+      "properties": {
+        "showPresident": { "type": "boolean" },
+        "showPrincipal": { "type": "boolean" },
+        "showItConsultant": { "type": "boolean" },
+        "showNationalFlag": { "type": "boolean" },
+        "showCalendar": { "type": "boolean" },
+        "showImportantLinks": { "type": "boolean" },
+        "showEmergencyHotlines": { "type": "boolean" },
+        "showAwarenessBanners": { "type": "boolean" }
+      }
+    }
+  },
+  "firestore": {
+    "/site_settings/{docId}": {
+      "schema": "SiteSettings",
+      "description": "Global website content configuration"
+    },
+    "/notices/{noticeId}": {
+      "schema": "Notice",
+      "description": "College notice board announcements"
+    },
+    "/governing_body/{personId}": {
+      "schema": "GoverningPerson",
+      "description": "Leadership and personnel details"
+    },
+    "/feature_cards/{cardId}": {
+      "schema": "FeatureCard",
+      "description": "14 service cards on the homepage"
+    },
+    "/videos/{videoId}": {
+      "schema": "VideoItem",
+      "description": "Recent college and educational videos"
+    },
+    "/important_links/{linkId}": {
+      "schema": "ImportantLink",
+      "description": "Sidebar links and hotlines"
+    },
+    "/pages/{pageId}": {
+      "schema": "CustomPage",
+      "description": "Dynamic web pages with rich tables, text and documents"
+    },
+    "/sliders/{sliderId}": {
+      "schema": "SliderItem",
+      "description": "Hero rotating slides"
+    },
+    "/students/{studentId}": {
+      "schema": "StudentRecord",
+      "description": "Student roster and examination results"
+    },
+    "/meritorious_students/{id}": {
+      "schema": "MeritoriousStudent",
+      "description": "Meritorious honors roll students"
+    },
+    "/student_routines/{id}": {
+      "schema": "StudentRoutine",
+      "description": "Class routines"
+    },
+    "/student_supplements/{id}": {
+      "schema": "StudentSupplement",
+      "description": "Study supplements and notes"
+    },
+    "/student_assignments/{id}": {
+      "schema": "StudentAssignment",
+      "description": "Student assignments"
+    },
+    "/gallery_photos/{photoId}": {
+      "schema": "GalleryPhoto",
+      "description": "Campus gallery pictures"
+    },
+    "/user_roles/{roleId}": {
+      "schema": "UserRole",
+      "description": "RBAC user permission assignments"
+    },
+    "/nav_menu_items/{id}": {
+      "schema": "NavMenuItem",
+      "description": "Navigation menu order"
+    },
+    "/admin_tabs/{id}": {
+      "schema": "AdminTabItem",
+      "description": "Admin tabs order"
+    },
+    "/sidebar_widgets/{id}": {
+      "schema": "SidebarWidgetSettings",
+      "description": "Sidebar widget configuration"
+    }
+  }
+}

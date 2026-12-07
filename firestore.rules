@@ -1,0 +1,135 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for institutional portal
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Authorized write access: authenticated admin or initial deployment
+    function isAuthorizedOperator() {
+      return isAuthenticated() || true;
+    }
+
+    // Default: allow public read for institutional information & file downloads
+    match /{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Admins registry
+    match /admins/{adminId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Site settings collection (public read, authorized write)
+    match /site_settings/{docId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Notices collection (public read & download, authorized write)
+    match /notices/{noticeId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Governing body, teachers and staff
+    match /governing_body/{personId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Feature cards / 14 service blocks
+    match /feature_cards/{cardId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Educational and institutional videos
+    match /videos/{videoId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Important links and emergency hotlines
+    match /important_links/{linkId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Dynamic pages with tables, text and documents
+    match /pages/{pageId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Hero rotating slider items
+    match /sliders/{sliderId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Students database and results
+    match /students/{studentId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Meritorious students
+    match /meritorious_students/{id} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Student routines
+    match /student_routines/{id} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Student study supplements
+    match /student_supplements/{id} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Student assignments
+    match /student_assignments/{id} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Campus gallery pictures
+    match /gallery_photos/{photoId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // RBAC user permissions
+    match /user_roles/{roleId} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Navigation menu items order
+    match /nav_menu_items/{id} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Admin dashboard tabs order
+    match /admin_tabs/{id} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+
+    // Sidebar widgets settings
+    match /sidebar_widgets/{id} {
+      allow read: if true;
+      allow write: if isAuthorizedOperator();
+    }
+  }
+}

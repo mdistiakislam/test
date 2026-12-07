@@ -1,0 +1,6 @@
+{
+  "name": "Rajshahi Court College Portal & Admin CMS",
+  "description": "Dynamic web portal and backend administrative CMS for Rajshahi Court College with real-time Firebase database integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
