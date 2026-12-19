@@ -37,9 +37,9 @@ export const defaultSiteSettings: SiteSettings = {
   breakingNews: "অনার্স ও ডিগ্রি কোর্সসমূহ এবং ২০২৬-২০২৭ শিক্ষাবর্ষের একাদশ শ্রেণির ওরিয়েন্টেশন ও ভর্তি কার্যক্রম সংক্রান্ত বিজ্ঞপ্তি।",
   heroImageUrl: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80",
   libraryImageUrl: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=80",
-  logoUrl: "https://api.iconify.design/lucide:graduation-cap.svg",
-  menuLogoUrl: "https://api.iconify.design/lucide:school.svg",
-  crestUrl: "https://api.iconify.design/lucide:award.svg",
+  logoUrl: "https://api.iconify.design/lucide/graduation-cap.svg",
+  menuLogoUrl: "https://api.iconify.design/lucide/school.svg",
+  crestUrl: "https://api.iconify.design/lucide/award.svg",
   copyrightBn: "All rights reserved © 2026, Rajshahi Court College. Design & Development by Md Ishtiak Islam",
   loginInstruction: "কলেজের অনুমোদিত অ্যাডমিনগণ শুধুমাত্র এই প্যানেলে লগইন করতে পারবেন। লগইন সমস্যা হলে কলেজ অফিসে যোগাযোগ করুন।",
   // "Forgot password" link on the login panel — a wa.me link opens the

@@ -133,6 +133,20 @@ function mergePagesWithDefaults(defaults: CustomPage[], remote: CustomPage[]): C
 }
 
 // ================= Site Settings =================
+// Iconify logo URLs saved with the old colon format (lucide:name) 404;
+// the API needs a slash (lucide/name). Normalize so a settings doc or
+// cache saved before the fix does not bring the broken logo back.
+function normalizeLogoUrls(settings: SiteSettings): SiteSettings {
+  const fix = (url?: string) =>
+    url ? url.replace('api.iconify.design/lucide:', 'api.iconify.design/lucide/') : url;
+  return {
+    ...settings,
+    logoUrl: fix(settings.logoUrl),
+    menuLogoUrl: fix(settings.menuLogoUrl),
+    crestUrl: fix(settings.crestUrl),
+  };
+}
+
 export async function fetchSiteSettings(): Promise<SiteSettings> {
   const path = 'site_settings/general';
   try {
@@ -142,14 +156,14 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
       const data = snap.data() as SiteSettings;
       // Merge over defaults so a settings doc saved before a new field
       // (e.g. loginInstruction) existed does not drop that field.
-      const merged: SiteSettings = { ...defaultSiteSettings, ...data };
+      const merged: SiteSettings = normalizeLogoUrls({ ...defaultSiteSettings, ...data });
       setLocal('settings', merged);
       return merged;
     }
   } catch (err) {
     console.warn('Firestore fetch settings failed, using cache/defaults:', err);
   }
-  return { ...defaultSiteSettings, ...getLocal<SiteSettings>('settings', defaultSiteSettings) };
+  return normalizeLogoUrls({ ...defaultSiteSettings, ...getLocal<SiteSettings>('settings', defaultSiteSettings) });
 }
 
 export async function saveSiteSettings(settings: SiteSettings): Promise<void> {
